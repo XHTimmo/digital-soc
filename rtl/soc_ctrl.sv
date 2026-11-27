@@ -2,6 +2,7 @@
 //   'S'(0x53) + tile        -> latch tile select (takes over from tileSel_ext)
 //   'W'(0x57) + addr + data -> enter load mode and write shared RAM
 //   'R'(0x52) + addr        -> send back RAM[addr] via uart_tx
+//   'E'/ 'e' + high + low [+ data] -> EEPROM byte write / read with status
 //   'D'(0x44) + pace        -> core pace select (session-only, not persisted)
 //   'T'(0x54)               -> pulse tile reset (both tiles, 8 clocks);
 //                              selection, pace and RAM are preserved
@@ -9,7 +10,7 @@
 // After boot, receiving W holds all tiles in reset, including gaps between
 // commands. Only T or system reset leaves load mode. S/D/boot override and a
 // command timeout never start a partially loaded program.
-// Incomplete S/W/R/D arguments expire after CMD_TIMEOUT_CYCLES without a
+// Incomplete command arguments expire after CMD_TIMEOUT_CYCLES without a
 // received byte. The byte at the deadline wins over timeout. At 12 MHz the
 // production default is 100 ms. Completed commands are not rolled back.
 //
@@ -44,6 +45,11 @@ module soc_ctrl #(
   input  wire       boot_override,
   input  wire       store_ack,
   output reg        store_req,
+  output reg        host_req, host_write,
+  output reg  [8:0] host_addr,
+  output reg  [7:0] host_wdata,
+  input wire        host_done, host_error,
+  input wire  [7:0] host_rdata,
   output reg  [6:0] ctrl_sel,
   output reg        ctrl_sel_valid,
   output reg        ram_wen,
@@ -56,16 +62,16 @@ module soc_ctrl #(
   output reg        tile_rst_req,
   output reg        load_active
 );
-  localparam [2:0] S_CMD   = 3'd0,
-                   S_SEL   = 3'd1,
-                   S_WADDR = 3'd2,
-                   S_WDATA = 3'd3,
-                   S_RADDR = 3'd4,
-                   S_RSEND = 3'd5,
-                   S_PACE  = 3'd6;
+  typedef enum logic [3:0] {
+    S_CMD, S_SEL, S_WADDR, S_WDATA, S_RADDR, S_RSEND, S_PACE,
+    S_EHIGH, S_ELOW, S_EDATA, S_EISSUE, S_EWAIT, S_ESTATUS, S_EREPLY
+  } command_state_t;
+  localparam [7:0] EE_OK = 0, EE_BAD_ADDR = 1, EE_IO_ERROR = 2;
+  reg bad_addr;
+  reg [7:0] reply_status, reply_data;
   localparam [2:0] PACE_FULL = 3'd7;
 
-  reg [2:0]  state;
+  command_state_t state;
   reg [22:0] pace_cnt;
   reg [2:0]  pace_sel;
   reg [3:0]  tile_rst_cnt;
@@ -73,7 +79,8 @@ module soc_ctrl #(
   localparam integer TIMEOUT_W = CMD_TIMEOUT_CYCLES > 1 ? $clog2(CMD_TIMEOUT_CYCLES) : 1;
   reg [TIMEOUT_W-1:0] cmd_wait_count;
   wire waiting_for_arg = (state == S_SEL) || (state == S_WADDR) ||
-                         (state == S_WDATA) || (state == S_RADDR) || (state == S_PACE);
+                         (state == S_WDATA) || (state == S_RADDR) || (state == S_PACE) ||
+                         (state == S_EHIGH) || (state == S_ELOW) || (state == S_EDATA);
   wire cmd_timeout = waiting_for_arg && !rx_valid &&
                      (cmd_wait_count == TIMEOUT_W'(CMD_TIMEOUT_CYCLES - 1));
 
@@ -87,6 +94,13 @@ module soc_ctrl #(
   always @(posedge clk or negedge rst_n) begin
     if (!rst_n) begin
       state          <= S_CMD;
+      host_req       <= 1'b0;
+      host_write     <= 1'b0;
+      host_addr      <= 9'd0;
+      host_wdata     <= 8'd0;
+      bad_addr       <= 1'b0;
+      reply_status   <= EE_OK;
+      reply_data     <= 8'd0;
       ctrl_sel       <= DEFAULT_SEL[6:0];
       ctrl_sel_valid <= DEFAULT_SEL[7];
       ram_wen        <= 1'b0;
@@ -137,6 +151,10 @@ module soc_ctrl #(
         S_CMD: begin
           if (rx_valid) begin
             case (rx_data)
+              "E", "e": begin
+                host_write <= rx_data == "E";
+                state <= S_EHIGH;
+              end
               8'h53:   state <= S_SEL;
               8'h57: begin
                 state <= S_WADDR;
@@ -188,6 +206,46 @@ module soc_ctrl #(
             tx_valid <= 1'b1;
             state    <= S_CMD;
           end
+        end
+        S_EHIGH: if (rx_valid) begin
+          bad_addr <= rx_data > 1;
+          host_addr[8] <= rx_data[0];
+          state <= S_ELOW;
+        end
+        S_ELOW: if (rx_valid) begin
+          host_addr[7:0] <= rx_data;
+          if (host_write) state <= S_EDATA;
+          else state <= S_EISSUE;
+        end
+        S_EDATA: if (rx_valid) begin
+          host_wdata <= rx_data;
+          state <= S_EISSUE;
+        end
+        S_EISSUE: begin
+          if (bad_addr) begin
+            reply_status <= EE_BAD_ADDR;
+            state <= S_ESTATUS;
+          end else begin
+            host_req <= 1'b1;
+            state <= S_EWAIT;
+          end
+        end
+        S_EWAIT: if (host_done) begin
+          host_req <= 1'b0;
+          reply_status <= host_error ? EE_IO_ERROR : EE_OK;
+          reply_data <= host_rdata;
+          state <= S_ESTATUS;
+        end
+        S_ESTATUS: if (!tx_busy) begin
+          tx_data <= reply_status;
+          tx_valid <= 1'b1;
+          if (!host_write && reply_status == EE_OK) state <= S_EREPLY;
+          else state <= S_CMD;
+        end
+        S_EREPLY: if (!tx_busy && !tx_valid) begin
+          tx_data <= reply_data;
+          tx_valid <= 1'b1;
+          state <= S_CMD;
         end
         S_PACE: begin
           if (rx_valid) begin

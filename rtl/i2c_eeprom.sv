@@ -16,6 +16,13 @@ module i2c_eeprom #(
   output reg  [6:0] boot_tile,
   input  wire       store_req,
   input  wire [6:0] store_tile,
+  // The parser holds a complete request and its operands until host_done.
+  input  wire       host_req, host_write,
+  input  wire [8:0] host_addr,
+  input  wire [7:0] host_wdata,
+  output wire       host_done,
+  output reg        host_error,
+  output wire [7:0] host_rdata,
   output reg        busy,
   output wire       store_ack,
   output reg        boot_busy,
@@ -42,7 +49,7 @@ module i2c_eeprom #(
 
   localparam SQ_IDLE = 1'b0, SQ_RUN = 1'b1;
   reg        sq;
-  reg        sq_store;
+  reg        sq_store, host_active, retry_poll;
   reg [3:0]  sq_step;
   // Both blocks use a random read from offset zero followed by sequential RX.
   localparam [3:0] READ_DATA = 5, READ_STOP = 6,
@@ -64,13 +71,20 @@ module i2c_eeprom #(
 
   wire tick_now = (tick == 16'd0);
 
-  wire read_complete = tick_now && sq == SQ_RUN && !sq_store && eng_done;
+  wire read_complete = tick_now && sq == SQ_RUN && !sq_store && !host_active && eng_done;
   wire last_byte = read_index == (image_block ? 8'hff : 8'd7);
   assign image_wen = read_complete && image_block && sq_step == READ_DATA;
   assign image_addr = read_index;
   assign image_data = eng_rx;
   assign image_failed = read_complete && image_block && sq_step == READ_STOP &&
                         (read_aborted || crc != expected_crc);
+
+  wire transaction_end = sq_store ? (sq_step == 8 && !retry_poll) : (sq_step == READ_STOP);
+  assign host_done = tick_now && eng_done && sq == SQ_RUN && host_active && transaction_end;
+  assign host_rdata = eng_rx;
+  wire upper_block = host_active ? host_addr[8] : (!sq_store && image_block);
+  wire [7:0] word_addr = host_active ? host_addr[7:0] : 8'h00;
+  wire [7:0] first_write_byte = host_active ? host_wdata : 8'ha5;
 
   // sda_i is asynchronous to clk; double-flop it before the engine samples it.
   (* ASYNC_REG = "TRUE" *) reg [1:0] sda_sync;
@@ -107,22 +121,18 @@ module i2c_eeprom #(
     end
   endfunction
 
-  function automatic [7:0] step_data(input sq_store_, input [3:0] step, input [6:0] tile, input upper_block);
-    if (!sq_store_) begin
-      casez (step)
-        4'd1: step_data = upper_block ? 8'hA2 : 8'hA0;
-        4'd2: step_data = 8'h00;
-        default: step_data = upper_block ? 8'hA3 : 8'hA1;
-      endcase
-    end else begin
-      casez (step)
-        4'd1, 4'd7: step_data = 8'hA0;
-        4'd2: step_data = 8'h00;
-        4'd3: step_data = 8'hA5;
-        default: step_data = {1'b0, tile};
-      endcase
-    end
-  endfunction
+  // Data for the current TX operation. The read sequence repeats START
+  // before sending the device address with its read bit set.
+  wire [7:0] device_address = {6'b101000, upper_block, 1'b0};
+  reg [7:0] next_tx_byte;
+  always @* begin
+    case (sq_step)
+      2: next_tx_byte = word_addr;
+      3: next_tx_byte = first_write_byte;
+      4: next_tx_byte = sq_store ? {1'b0, stored_tile} : (device_address | 8'h01);
+      default: next_tx_byte = device_address;
+    endcase
+  end
 
   always @(posedge clk or negedge rst_n) begin
     if (!rst_n) begin
@@ -141,6 +151,9 @@ module i2c_eeprom #(
       sda_oe_n      <= 1'b1;
       sq            <= SQ_IDLE;
       sq_store      <= 1'b0;
+      host_active   <= 1'b0;
+      host_error    <= 1'b0;
+      retry_poll    <= 1'b0;
       sq_step       <= 4'd0;
       boot_busy     <= 1'b1;
       image_block   <= 1'b0;
@@ -284,17 +297,31 @@ module i2c_eeprom #(
           sq_store <= 1'b0;
           sq_step  <= RECOVERY_START;
           sq       <= SQ_RUN;
-        end else if (store_req) begin
+        end else if (store_req || host_req) begin
+          host_active <= !store_req;
+          host_error <= 1'b0;
+          retry_poll <= 1'b0;
           stored_tile <= store_tile;
           busy     <= 1'b1;
-          sq_store <= 1'b1;
+          sq_store <= store_req || host_write;
           sq_step  <= 4'd0;
           poll_cnt <= 8'd0;
           sq       <= SQ_RUN;
         end
       end else if (eng_done) begin
         if (!sq_store) begin
-          if (sq_step == RECOVERY_STOP) begin
+          if (host_active) begin
+            if (eng_op == OP_TX && !eng_ack) begin
+              host_error <= 1'b1;
+              sq_step <= READ_STOP;
+            end else if (sq_step == READ_STOP) begin
+              host_active <= 1'b0;
+              sq <= SQ_IDLE;
+              busy <= 1'b0;
+            end else begin
+              sq_step <= sq_step + 1'b1;
+            end
+          end else if (sq_step == RECOVERY_STOP) begin
             sq_step <= 4'd0;
           end else if (eng_op == OP_TX && !eng_ack) begin
             read_aborted <= 1'b1;
@@ -339,20 +366,20 @@ module i2c_eeprom #(
             sq_step <= sq_step + 1'b1;
           end
         end else if (eng_op == OP_TX && !eng_ack) begin
-          // store write -> keep polling, but give up after 255 poll cycles
-          // (~8 ms at 400 kHz) so a missing EEPROM cannot spin the bus forever.
-          if (sq_step == 4'd7) begin
-            if (poll_cnt == 8'hff) begin
-              sq   <= SQ_IDLE;
-              busy <= 1'b0;
-            end else begin
-              poll_cnt <= poll_cnt + 8'd1;
-              sq_step  <= 4'd6;    // poll again: START + dev addr
-            end
-          end else begin
-            sq_step <= 4'd5;      // write failed: STOP then poll loop
-          end
-        end else if (sq_store && sq_step >= 4'd8) begin
+          // Terminate each NACKed transfer with STOP. Poll only an accepted
+          // write, and report a bounded error if the device never becomes ready.
+          retry_poll <= sq_step == 7 && poll_cnt != 8'hff;
+          host_error <= sq_step != 7 || poll_cnt == 8'hff;
+          sq_step <= 8;
+        end else if (sq_step == 8 && retry_poll) begin
+          poll_cnt <= poll_cnt + 1'b1;
+          retry_poll <= 1'b0;
+          sq_step <= 6;
+        end else if (host_active && sq_step == 3) begin
+          // Host writes one byte. The selector writes a second byte in step 4.
+          sq_step <= 5;
+        end else if (sq_step == 8) begin
+          host_active <= 1'b0;
           sq   <= SQ_IDLE;          // write cycle complete
           busy <= 1'b0;
         end else begin
@@ -360,8 +387,8 @@ module i2c_eeprom #(
         end
       end else if (eng == E_IDLE && !eng_go && !eng_done && sq == SQ_RUN) begin
         eng_op    <= step_op(sq_store, sq_step);
-        eng_tx    <= step_data(sq_store, sq_step, stored_tile, image_block);
-        eng_rxnak <= !sq_store && (sq_step == RECOVERY_CLOCKS || last_byte);
+        eng_tx    <= next_tx_byte;
+        eng_rxnak <= !sq_store && (host_active || sq_step == RECOVERY_CLOCKS || last_byte);
         eng_go    <= 1'b1;
       end
     end

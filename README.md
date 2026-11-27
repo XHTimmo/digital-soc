@@ -28,6 +28,8 @@ verilator --lint-only --top-module MPSoCDigital -f rtl.f
 | `W addr data` | 进入装载并写 RAM，保持全部 Tile 复位。 |
 | `R addr` | 读回一个字节。收到回复后再发下一条命令。 |
 | `S tile` | 选择低 7 位指定的槽位，并请求写入 EEPROM。 |
+| `E hi lo data` | 写入一个 EEPROM 字节，回复一个状态字节。 |
+| `e hi lo` | 读取一个 EEPROM 字节，成功回复状态和数据，失败仅回复状态。 |
 | `D pace` | 设置执行节拍，低 3 位为 7 时全速。 |
 | `T` | 退出装载并复位 Tile 8 个时钟，保留共享 RAM。 |
 
@@ -49,6 +51,21 @@ verilator --lint-only --top-module MPSoCDigital -f rtl.f
 使能位、标记和版本均有效时，SoC 顺序读取高块并逐字节写入 SRAM。最后一字节写入、CRC 匹配且 I²C 读事务结束后，选中的 Tile 开始运行。高块寻址失败或 CRC 错误会触发一次完整清零，随后保持全部 Tile 复位。通过 UART 完成至少一次 `W addr data` 写入，再发送 `T` 即可恢复。
 
 主机应等启动读取和清零结束后再通过 UART 访问 SRAM。默认参数下，系统复位释放后等待 40 ms 即可。启动或清零期间收到的 `W` 会连同两个参数一起丢弃，`R` 可能读到加载中的值。`S` 可以提前选核，其 EEPROM 写请求在启动读取完成后执行。Tile 级复位和 `T` 仅重启 Tile，系统复位才重新读取镜像。
+
+### 从上位机通过 UART 烧录
+
+在运行本版 V2 RTL 的板上，AT24C04C 的 WP 拉低。串口默认 115200、8N1。主机安装 pyserial 后，在仓库根目录执行以下命令，用实际串口名替换 `/dev/ttyUSB0`（Windows 示例为 `COM3`）。
+
+```sh
+python3 -m pip install pyserial
+python3 tools/eeprom.py /dev/ttyUSB0 flash sram.bin --tile 0
+python3 tools/eeprom.py /dev/ttyUSB0 read 0x100
+python3 tools/eeprom.py /dev/ttyUSB0 write 0x008 0x42
+```
+
+`flash` 接受 256 字节的原始 SRAM 文件。工具先关闭并回读自动加载标志，写入镜像头、CRC 和后半区数据，每字节回读一致后才开启自动加载。省略 `--tile` 会保留原选核配置，添加 `--no-autoload` 会让启动标志保持关闭。`0x008–0x0FF` 的保留区只在显式指定地址写入时修改。烧录成功后执行系统复位即可从 EEPROM 加载。
+
+自定义上位机应按二进制发送命令。`hi` 为 `00` 或 `01`，`lo` 为地址低 8 位。状态 `00` 表示 I²C 操作完成，`01` 表示地址越界，`02` 表示 I²C NACK 或写忙轮询耗尽。写成功应答在 STOP 和写周期 ACK 轮询后发送，主机通过读回来验证实际存储值。举例，将 `0xAB` 写入 `0x123` 时发送 `45 01 23 AB`，等待 `00`。读回时发送 `65 01 23`，期望收到 `00 AB`。等待整条回复后再发下一条命令。命令参数接收超时会丢弃未收全的请求，默认超时为 100 ms。
 
 ### 制作 EEPROM 镜像
 

@@ -41,6 +41,9 @@ module MPSoCDigital #(
   wire core_en, ctrl_tile_rst, load_active;
   wire func_i2c_scl_oe_n, func_i2c_sda_oe_n;
   wire [6:0] tileSel = ctrl_sel_valid ? ctrl_sel : tileSel_ext;
+  wire host_req, host_write, host_done, host_error;
+  wire [8:0] host_addr;
+  wire [7:0] host_rdata, host_wdata;
   wire boot_busy, image_wen, image_failed;
   wire [7:0] image_addr, image_data;
   reg init_active, recovery_hold;
@@ -149,6 +152,8 @@ module MPSoCDigital #(
     .clk(clock), .rst_n(~reset), .rx_data(rx_data), .rx_valid(rx_valid),
     .ram_boot_busy(ram_boot_busy), .ram_rdata(ctrl_ram_rdata), .tx_busy(tx_busy), .boot_tile(boot_tile),
     .boot_override(boot_override), .store_ack(store_ack),
+    .host_req(host_req), .host_write(host_write), .host_addr(host_addr),
+    .host_wdata(host_wdata), .host_done(host_done), .host_error(host_error), .host_rdata(host_rdata),
     .store_req(store_req), .ctrl_sel(ctrl_sel), .ctrl_sel_valid(ctrl_sel_valid),
     .ram_wen(ctrl_ram_wen), .ram_waddr(ctrl_ram_waddr), .ram_wdata(ctrl_ram_wdata),
     .ram_raddr(ctrl_ram_raddr), .tx_data(tx_data), .tx_valid(tx_valid),
@@ -160,6 +165,8 @@ module MPSoCDigital #(
     .boot_override(boot_override), .boot_tile(boot_tile),
     .boot_busy(boot_busy), .image_wen(image_wen), .image_addr(image_addr),
     .image_data(image_data), .image_failed(image_failed),
+    .host_req(host_req), .host_write(host_write), .host_addr(host_addr),
+    .host_wdata(host_wdata), .host_done(host_done), .host_error(host_error), .host_rdata(host_rdata),
     .store_req(store_req), .store_tile(ctrl_sel), .busy(eeprom_busy), .store_ack(store_ack)
   );
 

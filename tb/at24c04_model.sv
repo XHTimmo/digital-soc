@@ -4,7 +4,8 @@
 module at24c04_model(input clock, scl, sda, output reg pull_low = 0);
   reg [7:0] mem [0:511];
   bit present = 1, upper_present = 1;
-  integer busy_probes = 0;
+  integer busy_probes = 0, busy_after_write = 0;
+  bit wrote_data;
   integer image_reads = 0, image_stops = 0;
   typedef enum {IDLE, DEVICE, WORD_ADDR, WRITE_DATA, SLAVE_ACK,
                 READ_DATA, MASTER_ACK, WAIT_STOP} phase_t;
@@ -21,6 +22,8 @@ module at24c04_model(input clock, scl, sda, output reg pull_low = 0);
       pull_low = 0;
     end else if (scl && prev_scl && !prev_sda && sda) begin
       if (image_transaction) image_stops++;
+      if (wrote_data) busy_probes = busy_after_write;
+      wrote_data = 0;
       image_transaction = 0;
       phase = IDLE;
       pull_low = 0;
@@ -51,6 +54,7 @@ module at24c04_model(input clock, scl, sda, output reg pull_low = 0);
                 after_ack = WRITE_DATA;
               end
               WRITE_DATA: begin
+                wrote_data = 1;
                 mem[addr] = shift;
                 addr[3:0]++;
                 after_ack = WRITE_DATA;

@@ -8,7 +8,7 @@ module tb_boot #(parameter CPB = 8, I2C_TICK = 3);
   wire [1:0] tile_reset;
   reg [7:0] addr;
   wire [1:0][7:0] tile_data;
-  MPSoCDigital #(.TILE_COUNT(2), .UART_CPB(CPB), .I2C_TICK(I2C_TICK)) dut (
+  MPSoCDigital #(.CMD_TIMEOUT_CYCLES(2500), .TILE_COUNT(2), .UART_CPB(CPB), .I2C_TICK(I2C_TICK)) dut (
     .clock(clock), .reset(reset), .reset_tile(reset_tile), .tileSel_ext(7'd0),
     .uart_rxd(uart_rxd), .uart_txd(uart_txd), .i2c_scl_oe_n(scl),
     .i2c_sda_oe_n(sda_release), .i2c_sda_in(sda), .btn(8'd0), .dip(8'd0),
@@ -33,18 +33,32 @@ module tb_boot #(parameter CPB = 8, I2C_TICK = 3);
       repeat (CPB) @(negedge clock);
     end
   endtask
-  task readback(input [7:0] address, expected);
+  task expect_tx(input [7:0] expected);
     reg [7:0] value;
+    @(negedge uart_txd);
+    repeat (CPB + CPB/2) @(negedge clock);
+    for (int i = 0; i < 8; i++) begin
+      value[i] = uart_txd;
+      repeat (CPB) @(negedge clock);
+    end
+    if (value !== expected) $fatal(1,"UART got %h expected %h",value,expected);
+  endtask
+  task readback(input [7:0] address, expected);
     fork
       begin uart("R"); uart(address); end
+      expect_tx(expected);
+    join
+  endtask
+  task ee(input bit writing, input [15:0] address, input [7:0] data, status);
+    fork
       begin
-        @(negedge uart_txd);
-        repeat (CPB + CPB/2) @(negedge clock);
-        for (int i = 0; i < 8; i++) begin
-          value[i] = uart_txd;
-          repeat (CPB) @(negedge clock);
-        end
-        if (value !== expected) $fatal(1,"UART read %h: got %h",address,value);
+        uart(writing ? "E" : "e");
+        uart(address[15:8]); uart(address[7:0]);
+        if (writing) uart(data);
+      end
+      begin
+        expect_tx(status);
+        if (!writing && status == 0) expect_tx(data);
       end
     join
   endtask
@@ -151,11 +165,43 @@ module tb_boot #(parameter CPB = 8, I2C_TICK = 3);
     restart();
     wait (tile_reset == 2'b10);
     check_ram(0,0);
+    // EEPROM commands return explicit failures, leave SRAM undisturbed, and
+    // cannot truncate an out-of-range address into a valid EEPROM location.
+    ee(0,0,0,2);
+    ee(1,0,0,2);
+    chip.present = 1;
+    chip.upper_present = 1;
+    ee(1,16'h0200,8'h59,1);
+    ee(0,0,8'ha5,0);
+    uart("E"); uart(0); uart(0);
+    repeat (2600) @(negedge clock);
+    ee(0,0,8'ha5,0);
+    ee(1,2,0,0);
+    ee(1,1,1,0);
+    ee(1,255,8'hb4,0);
+    ee(0,255,8'hb4,0);
+    chip.busy_after_write = 3;
+    ee(1,256,8'ha7,0);
+    if (chip.busy_probes != 0) $fatal(1,"write reply before polling finished");
+    chip.busy_after_write = 256;
+    ee(1,256,8'ha7,2); // polling deadline
+    chip.busy_after_write = 0;
+    chip.busy_probes = 0;
+    for (int i = 0; i < 256; i++) ee(1,256+i,i ^ 8'ha7,0);
+    ee(0,256,8'ha7,0);
+    ee(0,511,8'h58,0);
+    ee(1,2,1,0);
+    check_ram(0,0);
+    restart();
+    // Queue a host read during boot. The same I2C master finishes boot first.
+    ee(0,2,1,0);
+    wait (tile_reset == 2'b01);
+    check_ram(1,1);
     $display("PASS optional AT24C04 boot and UART recovery");
     $finish;
   end
   initial begin
-    #15000000;
+    #100000000;
     $fatal(1,"timeout: reads=%0d reset=%b busy=%b recovery=%b",chip.image_reads,tile_reset,dut.boot_busy,dut.recovery_hold);
   end
 endmodule
