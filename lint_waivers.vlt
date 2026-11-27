@@ -1,0 +1,39 @@
+// Lint waivers for the MPSoC-Digital production sources.
+// Every entry is reviewed; the lint gate runs with -Wall and must stay clean.
+`verilator_config
+
+// DECLFILENAME: 单文件多模块是有意的打包方式
+// （MPSoCDigital.v 含 TileMultiplexer/ram_256x8/MPSoCDigital，
+//   core_wrappers.sv 含两个 tile wrapper，swx.v 含 MuxKey/Register/PC/EXU 等，
+//   tc_io_pad_models.sv 含全部行为级 pad model）。
+lint_off -rule DECLFILENAME -file "*MPSoCDigital.v"
+lint_off -rule DECLFILENAME -file "*core_wrappers.sv"
+lint_off -rule DECLFILENAME -file "*swx.v"
+lint_off -rule DECLFILENAME -file "*tc_io_pad_models.sv"
+
+// PINCONNECTEMPTY: 输出 pad 的 p2c 与 timmo 调试端口有意悬空。
+lint_off -rule PINCONNECTEMPTY -file "*MPSoCDigitalAsicTop.v" -match "*'p2c'*"
+lint_off -rule PINCONNECTEMPTY -file "*core_wrappers.sv" -match "*_dbg*"
+
+// UNUSEDSIGNAL: ram_256x8 的读口时钟 R0_clk 是异步读模型的遗留端口
+// （见 doc/ram_implementation.md）；timmo 只消费 button[4:0]，
+// io_btn[7:5] 有意不用。
+lint_off -rule UNUSEDSIGNAL -file "*MPSoCDigital.v" -match "*'R0_clk'*"
+lint_off -rule UNUSEDSIGNAL -file "*core_wrappers.sv" -match "*'io_btn'*"
+// EEPROM busy is retained for integration diagnostics; only store_ack may
+// acknowledge a pending write (busy also includes boot and preceding writes).
+lint_off -rule UNUSEDSIGNAL -file "*MPSoCDigital.v" -match "*'eeprom_busy'*"
+
+// Frame wrapper leaves input-only package lanes unused by the Digital pin map;
+// customOut[15] is reserved for future package expansion.
+lint_off -rule UNUSEDSIGNAL -file "*SCPUFrameDesign.sv" -match "*'io_in'*"
+lint_off -rule UNUSEDSIGNAL -file "*SCPUFrameDesign.sv" -match "*'custom_out'*"
+
+// Existing NPU Tile status/conditioning taps and reserved host bits do not
+// feed functional outputs in this revision. Keep the imported RTL unchanged.
+lint_off -rule UNUSEDSIGNAL -file "*XingHuoNpuTile.sv" -match "*'buttons_stable'*"
+lint_off -rule UNUSEDSIGNAL -file "*XingHuoNpuTile.sv" -match "*'core_weights_loaded'*"
+lint_off -rule UNUSEDSIGNAL -file "*XingHuoNpuTile.sv" -match "*'core_cycle_count'*"
+lint_off -rule UNUSEDSIGNAL -file "*XingHuoNpuTile.sv" -match "*'core_task_count'*"
+lint_off -rule UNUSEDSIGNAL -file "*ExternalHostInterface.sv" -match "*'custom_in_sync'*"
+lint_off -rule UNUSEDSIGNAL -file "*XorNetworkController.sv" -match "*'core_busy'*"

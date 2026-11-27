@@ -1,0 +1,3 @@
+DIGITAL SOURCE CHECK PASS: production_top=SCPUFrameDesign files=33 sha256=8d1a2f6d2e48b874660a05f5f083083e4006b5c746dc1a0dbe125ab1069e51a7
+PDK FRAME WRAPPER ZERO-DELAY FUNCTIONAL PASS
+/home/timmo/scpu/tapeout/MPSoC-Digital/build/pdk/20261016T021555.806536Z/gate/tb_frame_wrapper_gate.sv:17: $finish called at 527000 (1ps)

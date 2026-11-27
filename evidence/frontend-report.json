@@ -1,0 +1,671 @@
+{
+  "status": "pass",
+  "scope": "automated frontend and generic-netlist simulation",
+  "run_id": "20261016T025117.114905Z",
+  "seeds": [
+    1,
+    7,
+    42
+  ],
+  "steps": [
+    {
+      "name": "freeze",
+      "command": [
+        "make",
+        "freeze-check"
+      ],
+      "cwd": "MPSoC-Digital",
+      "returncode": 0,
+      "seconds": 0.008,
+      "log": "freeze.log",
+      "sha256": "fdedaea1356c5399b40234c58eac42817f5d2d717262227f5c8c71fd88024f4f"
+    },
+    {
+      "name": "mirror",
+      "command": [
+        "/usr/bin/python3",
+        "scripts/check_sources.py",
+        "--frame",
+        "/home/timmo/scpu/tapeout/mpc-frame"
+      ],
+      "cwd": "MPSoC-Digital",
+      "returncode": 0,
+      "seconds": 0.064,
+      "log": "mirror.log",
+      "sha256": "b51660fe97693b8551cb982f1c6b7c5c2c1ce52f6e8be300ccef3700f176577b"
+    },
+    {
+      "name": "interface",
+      "command": [
+        "/usr/bin/python3",
+        "scripts/check_scpu_interface.py"
+      ],
+      "cwd": "mpc-frame",
+      "returncode": 0,
+      "seconds": 0.114,
+      "log": "interface.log",
+      "sha256": "b95be51cb65ba768b7a15c7e50e40e7f1556342ea6b267d5561adf619c7a8ca9"
+    },
+    {
+      "name": "constraints",
+      "command": [
+        "/usr/bin/python3",
+        "scripts/check_constraints.py"
+      ],
+      "cwd": "MPSoC-Digital",
+      "returncode": 0,
+      "seconds": 0.064,
+      "log": "constraints.log",
+      "sha256": "4a3c7baab104e007419eb0e3cdda2efdb9b2ead774229a8bb418f4095635250c"
+    },
+    {
+      "name": "rtl",
+      "command": [
+        "make",
+        "rtl-test"
+      ],
+      "cwd": "MPSoC-Digital",
+      "returncode": 0,
+      "seconds": 5.479,
+      "log": "rtl.log",
+      "sha256": "558e20ce8520d9ca8b06d15d9e4d01b9d4040a964f6540498644b25a86516e3a"
+    },
+    {
+      "name": "frame",
+      "command": [
+        "make",
+        "check",
+        "DESIGN=designs/scpu"
+      ],
+      "cwd": "mpc-frame",
+      "returncode": 0,
+      "seconds": 33.206,
+      "log": "frame.log",
+      "sha256": "d64373222677a7912544ba3ee04170bba0700e1460011142f39afab8c31fddcb"
+    },
+    {
+      "name": "frame-npu-golden",
+      "command": [
+        "make",
+        "frame-npu-test"
+      ],
+      "cwd": "MPSoC-Digital",
+      "returncode": 0,
+      "seconds": 31.854,
+      "log": "frame-npu-golden.log",
+      "sha256": "0476e0ed685b74aae72ed3eb2f685493829162e88b246fc9d25c8f64d11ab779"
+    },
+    {
+      "name": "frame-control",
+      "command": [
+        "make",
+        "-f",
+        "Makefile.dev",
+        "control-test",
+        "io-contention-test"
+      ],
+      "cwd": "mpc-frame",
+      "returncode": 0,
+      "seconds": 0.215,
+      "log": "frame-control.log",
+      "sha256": "9529cfe16910be8d99a32671cabe05b01a3a6d3671844495bdd0a8701568b510"
+    },
+    {
+      "name": "isa-model-test-seed-7",
+      "command": [
+        "/home/timmo/scpu/tapeout/MPSoC-Digital/build/isa-model-test/isa-model-test",
+        "+seed=7"
+      ],
+      "cwd": "MPSoC-Digital",
+      "returncode": 0,
+      "seconds": 0.008,
+      "log": "isa-model-test-seed-7.log",
+      "sha256": "fb127d9dee1fa738ad49208d6db9e59c62253074f1b8cdbf7f2a268de536ed14"
+    },
+    {
+      "name": "ctrl-test-seed-7",
+      "command": [
+        "/home/timmo/scpu/tapeout/MPSoC-Digital/build/ctrl-test/ctrl-test",
+        "+seed=7"
+      ],
+      "cwd": "MPSoC-Digital",
+      "returncode": 0,
+      "seconds": 5.028,
+      "log": "ctrl-test-seed-7.log",
+      "sha256": "6534da1620206c64274cb25c81932fc56f426c0be115fbce58ff919bb272b57a"
+    },
+    {
+      "name": "frame-seed-7",
+      "command": [
+        "/home/timmo/scpu/tapeout/mpc-frame/build/designs/scpu/frame/obj/VFrameSCPUFrameDesignTb",
+        "+seed=7"
+      ],
+      "cwd": "MPSoC-Digital",
+      "returncode": 0,
+      "seconds": 13.903,
+      "log": "frame-seed-7.log",
+      "sha256": "ac7dc141b13727bb15184affdd09aa32cc9c6f300f228c07d23b147a03b485cd"
+    },
+    {
+      "name": "isa-model-test-seed-42",
+      "command": [
+        "/home/timmo/scpu/tapeout/MPSoC-Digital/build/isa-model-test/isa-model-test",
+        "+seed=42"
+      ],
+      "cwd": "MPSoC-Digital",
+      "returncode": 0,
+      "seconds": 0.008,
+      "log": "isa-model-test-seed-42.log",
+      "sha256": "933a33ab0e15c0d2876d668229c1cd5f68932775dafeccfcbd1741c30aa08a96"
+    },
+    {
+      "name": "ctrl-test-seed-42",
+      "command": [
+        "/home/timmo/scpu/tapeout/MPSoC-Digital/build/ctrl-test/ctrl-test",
+        "+seed=42"
+      ],
+      "cwd": "MPSoC-Digital",
+      "returncode": 0,
+      "seconds": 5.028,
+      "log": "ctrl-test-seed-42.log",
+      "sha256": "fa8529bc242c33c82040f0cd909118717435dd6f72e91b0449fe121c0abd2492"
+    },
+    {
+      "name": "frame-seed-42",
+      "command": [
+        "/home/timmo/scpu/tapeout/mpc-frame/build/designs/scpu/frame/obj/VFrameSCPUFrameDesignTb",
+        "+seed=42"
+      ],
+      "cwd": "MPSoC-Digital",
+      "returncode": 0,
+      "seconds": 13.902,
+      "log": "frame-seed-42.log",
+      "sha256": "80394f75d6da7be8a8f4d7d2266a1a9ae52fea5f7e83a4a62b37740db15e8fed"
+    },
+    {
+      "name": "fourstate",
+      "command": [
+        "make",
+        "fourstate-test"
+      ],
+      "cwd": "MPSoC-Digital",
+      "returncode": 0,
+      "seconds": 3.475,
+      "log": "fourstate.log",
+      "sha256": "db6368ce8a7571843a1bee41f0f77af1092cfbec0dc50ab361422ebb610f3392"
+    },
+    {
+      "name": "control-formal",
+      "command": [
+        "make",
+        "formal-properties"
+      ],
+      "cwd": "MPSoC-Digital",
+      "returncode": 0,
+      "seconds": 0.416,
+      "log": "control-formal.log",
+      "sha256": "16f7bf69878a9defc93a9279dc93989d2ef3cf88f6a6a2021b970a1619fe3149"
+    },
+    {
+      "name": "clockgate-reset",
+      "command": [
+        "/usr/bin/python3",
+        "scripts/check_clockgate_reset.py"
+      ],
+      "cwd": "MPSoC-Digital",
+      "returncode": 0,
+      "seconds": 0.114,
+      "log": "clockgate-reset.log",
+      "sha256": "19c0a5d963637373d69933bc8bd9a00d0a853c014e3f23770cc86de94cc6742c"
+    },
+    {
+      "name": "synthesis-generic",
+      "command": [
+        "make",
+        "synthesis-generic"
+      ],
+      "cwd": "MPSoC-Digital",
+      "returncode": 0,
+      "seconds": 3.825,
+      "log": "synthesis-generic.log",
+      "sha256": "27adc6ae733e1e08249a3dbceb76297eb358961065793d47f0122eb4783b5302"
+    },
+    {
+      "name": "generic-gate",
+      "command": [
+        "make",
+        "generic-gate-test"
+      ],
+      "cwd": "MPSoC-Digital",
+      "returncode": 0,
+      "seconds": 38.973,
+      "log": "generic-gate.log",
+      "sha256": "bdfe57b7d90b3a054d6b42702e5a8489e7ec0621ff12cb63b75aa3eacbd3f104"
+    },
+    {
+      "name": "frame-gate",
+      "command": [
+        "make",
+        "frame-gate-test"
+      ],
+      "cwd": "MPSoC-Digital",
+      "returncode": 0,
+      "seconds": 23.027,
+      "log": "frame-gate.log",
+      "sha256": "730aaa19fa320ca2daca6ecb84ba6ba1eb1bacea0ae30fb68cdb525cc635143d"
+    },
+    {
+      "name": "negative-checks",
+      "command": [
+        "/usr/bin/python3",
+        "scripts/check_negative.py"
+      ],
+      "cwd": "MPSoC-Digital",
+      "returncode": 0,
+      "seconds": 5.529,
+      "log": "negative-checks.log",
+      "sha256": "c346515ad3f59e0497e4fb722fa36b0a39213b5f3ee0af83a0e0edbcd7a08969"
+    },
+    {
+      "name": "coverage",
+      "command": [
+        "make",
+        "coverage",
+        "DESIGN=designs/scpu"
+      ],
+      "cwd": "mpc-frame",
+      "returncode": 0,
+      "seconds": 58.174,
+      "log": "coverage.log",
+      "sha256": "e5d0dc23683ccf1a20150c7b42fabd2b000749cbf8430ff178f2c566c4359923"
+    },
+    {
+      "name": "coverage-summary",
+      "command": [
+        "/usr/bin/python3",
+        "scripts/summarize_coverage.py"
+      ],
+      "cwd": "MPSoC-Digital",
+      "returncode": 0,
+      "seconds": 0.064,
+      "log": "coverage-summary.log",
+      "sha256": "cf822440172f3e29a7431e8adbb63f7ca69110cd6f3bf579b12b853498a0b682"
+    },
+    {
+      "name": "coverage-review",
+      "command": [
+        "/usr/bin/python3",
+        "scripts/review_coverage.py"
+      ],
+      "cwd": "MPSoC-Digital",
+      "returncode": 0,
+      "seconds": 6.882,
+      "log": "coverage-review.log",
+      "sha256": "00ddc95b2ddd8cacdd4fdbf5815bfdd1ada5a279f6682b4045871ca1e64a8590"
+    }
+  ],
+  "memory_limit_bytes": 8589934592,
+  "make_jobs": 1,
+  "equivalence_checked": false,
+  "physical_signoff": "not_run_for_this_RTL",
+  "scan_chain": false,
+  "inputs_sha256": {
+    "MPSoC-Digital/ASIC_CHECKLIST.md": "4c2842bce2376e38d1465a839bf1117180f93a31bea32b17de68733019ee1022",
+    "MPSoC-Digital/FRONTEND_EXECUTION_PLAN.md": "f181b759e5a1b6b21137887638fd5e7c4f00cb5a9757227e76137149610e91b6",
+    "MPSoC-Digital/Makefile": "5a277dd400faa18a844796e05a791750cb3053f621e4214af078f05fb23c41d4",
+    "MPSoC-Digital/README.md": "212c1dfeb912b44d600fb3da3f78ecce51a27e646848c4eb4698ebe24fbc8717",
+    "MPSoC-Digital/asic.f": "add67618f1af2bad8941955fd75d43015f2d550866008748c8d0e4d3ee6e0cc7",
+    "MPSoC-Digital/asic.sha256": "8189dcef56be7f24ac8378731437fb5aeae8439f9bc38c6c4e6cf1c8b9aeb86c",
+    "MPSoC-Digital/constraints/MPSoCDigital.sdc": "8f466a5c4b583ee24a4fcfbb94ff388c8843463f82359e9916cbafa950ad7f8b",
+    "MPSoC-Digital/constraints/SCPUFrameDesign.sdc": "2870b713307b44a6639fea55ed3506d31439b3fceccd66276a135acdcaf1cd23",
+    "MPSoC-Digital/doc/DFT_ASSESSMENT.md": "72e4d315bdfc87232089e8287d94bc2c96c617e8fa52d06f2bd0c71f2269fb6f",
+    "MPSoC-Digital/doc/DIGITAL_INTERFACE.md": "6227c445619a56cfb7542f626924fcb5318f2fed195586af6b90deb690754493",
+    "MPSoC-Digital/doc/ECC_BACKEND_RUN_20261001.md": "0c01d24c8622b61f8f990449c4f81aef0c2743e1c6735de6027a09433d548aeb",
+    "MPSoC-Digital/doc/PDK_QUALIFICATION.md": "4a7492497feb9a2138a1264af89a92c2df8e20e5327b8c6cc9260c6ed57ed916",
+    "MPSoC-Digital/doc/README.md": "ff5e2cb4f1b18366c42a15b0005c180e6576c57d11ded7c466dd6a46f3777f72",
+    "MPSoC-Digital/doc/VALIDATION.md": "926c3e8d435e8f93fbc5d78f1c0c202eba47ce983c505f112abc22f2aadf01d6",
+    "MPSoC-Digital/doc/archive/ASIC_CHECKLIST_20260929.md": "e72acc4875d45bd7a0a88b72a56c0b559aae0d9bada873f36dded581b74fd397",
+    "MPSoC-Digital/doc/chapters/01-overview.md": "f1ae4767ee984fcdc9c5b65610e0a2dbf3f27f07e0ee50bb2d908e4d4fdada6b",
+    "MPSoC-Digital/doc/chapters/02-top-level.md": "faf086d7f1afceed052ea4906bd30990ed58ba6e6c4a595bc1ec63c8d62194e8",
+    "MPSoC-Digital/doc/chapters/03-tile-system.md": "800772c1a092aa2b065b9ef17127661735a5f680bfb95df27262b810b027dac9",
+    "MPSoC-Digital/doc/chapters/04-uart.md": "0bdaf3def5d3d2f19db18c7761e3da010a7e74b81005aff2cca9c1125c7c68c1",
+    "MPSoC-Digital/doc/chapters/05-i2c-eeprom.md": "d1d6c86f444cf210edf8c5ed1134b02bad4baaa953d5721e6ebe99a2ddfe3530",
+    "MPSoC-Digital/doc/chapters/06-boot-flow.md": "821cbeec360c661124e3a24f1b103eb47a26c7e257eb7d76a0e0d7ea20e15b19",
+    "MPSoC-Digital/doc/chapters/07-asic-integration.md": "988c191415968101cfc86723fb2d1358bcb3ac6044c86a8bdec8d14185232c8a",
+    "MPSoC-Digital/doc/chapters/08-conclusions.md": "1ba64dbd993919c0ffb3ed00da9cac92c745eb5397565b6e9da17faf1001efc3",
+    "MPSoC-Digital/doc/chapters/08-validation.md": "50d936b7977fa924333cf6253249170652f2a7fc2174394f2782ae766e7f764b",
+    "MPSoC-Digital/doc/diagrams/mpsoc_digital_current.svg": "0e53e411db51ea96aa1829acfa4718c06e5217c08ddd3ac17b30ef6f5e01f3c4",
+    "MPSoC-Digital/doc/diagrams/scpu_soc_system.drawio": "47383107a96e8b22fcc59ad2921e5f564f63f4a37ac0642f292d25000fcbd1c5",
+    "MPSoC-Digital/doc/front-matter-overview.typ": "04e94719757b2e74a5e998e466b08282e05152bd9d1da625fae38836754ef48e",
+    "MPSoC-Digital/doc/ram_implementation.md": "2b4c92165bafd0995a7b804f639abaa510eb5a85fa5562bdd535060d6f410dec",
+    "MPSoC-Digital/doc/reset_strategy.md": "85a3fbc94599a36423d8c6ae47bf5620489450b7f8ee69f98e2bd72d7e463e91",
+    "MPSoC-Digital/doc/soc_structure.md": "529a0150af54724bd55cf1037cac6ecdf8f5c63e2114d0256850eb4e40187d4b",
+    "MPSoC-Digital/ecos-core/Makefile": "d1fe5a74e18d3db80b00a4340485f1da20be6b8e5b973957354de86388720800",
+    "MPSoC-Digital/ecos-core/ecc.toml": "034d017e26414f30407b46a7adeea4b083e78437ed3204b6608bf30e2e5f3386",
+    "MPSoC-Digital/ecos-core/filelist.f.in": "397026001c08edc2bd19be91b83a6c525a573f35aaf8a2eaac74adddbd19eafd",
+    "MPSoC-Digital/lint_waivers.vlt": "b81ae2584e3f82673e9980d6092d1efd39a6d46e7a2c468d2e7000afc502a9e2",
+    "MPSoC-Digital/rtl/core/XingHuo-NPU/rtl/core/Bias.v": "fda68e445ef28311d0f4fa1fecc38775df31abfd7f5d7b552fb1da6b2f50c0e3",
+    "MPSoC-Digital/rtl/core/XingHuo-NPU/rtl/core/ComputeSequencer.v": "b48345e7e820f135d8d2b90b1c23ecb59776119302b4963962270018ac36e8ce",
+    "MPSoC-Digital/rtl/core/XingHuo-NPU/rtl/core/CoreController.v": "3ff3e1e5377d564e65bd62a9ae991620c4739bdb6af7e18bf7e7c6ed7399f731",
+    "MPSoC-Digital/rtl/core/XingHuo-NPU/rtl/core/MacPE.v": "dd60c1f9f10ec7735e16aa9a143b547edbf60ade70042708158add1dfaa8ae49",
+    "MPSoC-Digital/rtl/core/XingHuo-NPU/rtl/core/MatrixFeeder.v": "4269a6ee08618b30acea5959fd1bef0985b81536e837395fd2e5ec739b431e3c",
+    "MPSoC-Digital/rtl/core/XingHuo-NPU/rtl/core/ReLU.v": "e3b2ee338b51e09bd507b23526f9be8650b0c1c89715f9e825199dff26db3d04",
+    "MPSoC-Digital/rtl/core/XingHuo-NPU/rtl/core/Requantize.v": "5de122f0205e865c0458a60313080b0437f6ab8b2d9a13a3a30420d722d45650",
+    "MPSoC-Digital/rtl/core/XingHuo-NPU/rtl/core/ResultCollector.v": "eae6a2880bde2df3104e97bb505be462aff9a5ea7e73945fe0e9ea345d8b308c",
+    "MPSoC-Digital/rtl/core/XingHuo-NPU/rtl/core/SystolicArray.v": "3dd7b866a81adf9013ffcc429871d5c9374d1396e0cfdc2582c41c0198ea1a52",
+    "MPSoC-Digital/rtl/core/XingHuo-NPU/rtl/core/VPU.v": "359af909738c2323885a523d10a0f67c23025249abd9d0099e3c8b84580bfb93",
+    "MPSoC-Digital/rtl/core/XingHuo-NPU/rtl/core/XingHuo_NPU.v": "bdeef64870e259b2828643f056fc12c130fd2c78ecb81ac5b4ceca5496d0af9b",
+    "MPSoC-Digital/rtl/core/XingHuo-NPU/rtl/tile/ButtonConditioner.sv": "cb7efbeac270f404b28599120e2514846d1121887f026816cae28de76851fc71",
+    "MPSoC-Digital/rtl/core/XingHuo-NPU/rtl/tile/DisplayController.sv": "aaf952a64b91ece1674dd991a29b58b312c8969bb60d3784e069ff414e0f6c87",
+    "MPSoC-Digital/rtl/core/XingHuo-NPU/rtl/tile/ExternalHostInterface.sv": "b3729f035cdf1d05025ec14ee74f522704099ce400881be0562510d567a9b91d",
+    "MPSoC-Digital/rtl/core/XingHuo-NPU/rtl/tile/ManualInputController.sv": "9d423a5a2a1199a2dcaac9f6833d74d4ac9d31e28b81012dc646bf07644631c1",
+    "MPSoC-Digital/rtl/core/XingHuo-NPU/rtl/tile/TileCommandMux.sv": "64fd625a797f611fb66918bdb0c79dfdf7e2096687887ae0d1b2ee7a92aa7c51",
+    "MPSoC-Digital/rtl/core/XingHuo-NPU/rtl/tile/TileInputSynchronizer.sv": "87e298c92ed8f50fbc6a1fb000b549cd71e84b86e722fcf7e4ec2850e61306d8",
+    "MPSoC-Digital/rtl/core/XingHuo-NPU/rtl/tile/TileModeController.sv": "dd9660e6c153c18ad7da499b5793a24f4aa3595be5b9e9e16eb35c0dd0c90e5d",
+    "MPSoC-Digital/rtl/core/XingHuo-NPU/rtl/tile/TileOutputAdapter.sv": "2ebc0c98ff7e561a225e9bb066b485bd8b541f0a2657e0d841269b32763eda35",
+    "MPSoC-Digital/rtl/core/XingHuo-NPU/rtl/tile/TileRamArbiter.sv": "aae6edc155f41e1af94e6f7f147ae3042cda637e8c7f48b0e1a0a5a88c0ad5be",
+    "MPSoC-Digital/rtl/core/XingHuo-NPU/rtl/tile/TileTypesPkg.sv": "5c1f5f1dd31d3d6f457d0bfac76453a71469637c558623713b6ddf40408fe000",
+    "MPSoC-Digital/rtl/core/XingHuo-NPU/rtl/tile/XingHuoNpuTile.sv": "9a936933a839293ea8b2fc0f66fe54f71c7e3a24bb524154db414ecafeeac1f3",
+    "MPSoC-Digital/rtl/core/XingHuo-NPU/rtl/tile/XorNetworkController.sv": "f82a9fbe5d0b8cdb15447d090e8ddfe88ec7595f95be5073baadcc15dca2095b",
+    "MPSoC-Digital/rtl/core/XingHuo-NPU/tests/rtl/XingHuoNpuTileTb.sv": "e069293aea381c3d8c7df92952377f8a7c866a1c4c4b277a49e2df83fda2c793",
+    "MPSoC-Digital/rtl/core/XingHuo-NPU/tests/rtl/XorExpectedPkg.sv": "e6206aa6e3b8da4d9f3f031d49f21928b16d59be755fe7c3fb4dee25ba3a10c6",
+    "MPSoC-Digital/rtl/core/XingHuo-NPU/verification/XingHuoNpuTile_assertions.sv": "8184cb234801b3efca8fa547b6f7f4144888acdfafcb3ebea1466056416032e7",
+    "MPSoC-Digital/rtl/core/swx.v": "75529b3f5391dda5bfea82b8bb477c3c5f91b1281d713b3bc1426829b18624d1",
+    "MPSoC-Digital/rtl/core/timmo.sv": "1fde377f8f3289e5c6d185c0ae3253267fd252f33adf92346341cd8e130b4935",
+    "MPSoC-Digital/rtl/soc/MPSoCDigital.v": "13c3285e91e04b433c3b20053324382fc5c103bf8b39f9a6c19e72853b50810f",
+    "MPSoC-Digital/rtl/soc/SCPUFrameDesign.sv": "9efc631b0036f7e17f4bc2f9611fcca8ef6387436ccfe2aad97137b943d3515a",
+    "MPSoC-Digital/rtl/soc/core_wrappers.sv": "2dc3e1f98bf14f2600204addafbfb6a0f7d86cd022320ae8eb13572ba44aad55",
+    "MPSoC-Digital/rtl/soc/i2c_eeprom.sv": "bc37b1af0964967b1a1534769bac86fe7816cea88fd751bc15416c41f883e811",
+    "MPSoC-Digital/rtl/soc/soc_ctrl.sv": "d879c1d9ed5bddd68c2cae57da24c641cd7c67893f008918908ca15a6c924179",
+    "MPSoC-Digital/rtl/soc/tile.sv": "450139d6ea170af2c5848d512599d5c4f4b2ed27151267c4decd932ea54f48cb",
+    "MPSoC-Digital/rtl/soc/uart_rx.sv": "05a734994e0b8ec639793ec4b95233c09ea36c2f70d83c929c6b8b80669aefae",
+    "MPSoC-Digital/rtl/soc/uart_tx.sv": "3a8cebaba5814583b5cab89cffc99e825e4259461ea3c56fb33b4cb2a2a7113a",
+    "MPSoC-Digital/scripts/check_clockgate_reset.py": "9c79b398209f53488b0ae1f2dac80407f8c858837ddae91e7813d1d2ac7fb12b",
+    "MPSoC-Digital/scripts/check_constraints.py": "c9fcc48aea7a54364065e363fc8d20b2457f07efcbc8f8778fe9f7a6c70d329c",
+    "MPSoC-Digital/scripts/check_ecc_checklist.py": "58a2cd130560e847f70e383782fa89ec688580872a1317c363e133d191a26834",
+    "MPSoC-Digital/scripts/check_mapped_cdc.py": "9a182b5f2d3423cf92afa75d18689519a54099430a4f354f2f6952827c0a14f6",
+    "MPSoC-Digital/scripts/check_negative.py": "8fbfb2207f7f239aa433f094be8e3febe15532bd6ee3ab5c4577a54f9b15f4d5",
+    "MPSoC-Digital/scripts/check_sources.py": "502fea940040c08061f9f491022c75317a05f817be39e7da51b10ace433f262a",
+    "MPSoC-Digital/scripts/lec_internal_aliases.txt": "930176c9a90b941e3f27f72893c02537c635f83fb2e8bd54f5eae91507b2f367",
+    "MPSoC-Digital/scripts/package_delivery.py": "5a7d20dd82d51877ebf5de85506d866ad2fdcc5513d442fd673cd3a158a60ffd",
+    "MPSoC-Digital/scripts/package_route_handoff.py": "4dc30066e88788279e4206eee1e7fe13907e09bf2888b760ce3597ef22e21075",
+    "MPSoC-Digital/scripts/review_coverage.py": "7befdd948214584149bf090c2456cf8db16186eb333154710627c45b81203886",
+    "MPSoC-Digital/scripts/run_control_formal.py": "763586870643cb3bad736ccc0722191d02feef82810e7d42e03a32c01f92dba6",
+    "MPSoC-Digital/scripts/run_dft_scan.py": "204f1b8c179a324db0e2cc922bca86b71794c6ccd0c6f6ca784a278531e10d23",
+    "MPSoC-Digital/scripts/run_dft_sta.py": "680b349d26dab29a47cc731d40b58dd7d4b040bf1a526285e8016c0d3a0b4a79",
+    "MPSoC-Digital/scripts/run_formal.py": "24e726db4fc4fd6e66b0694e5c98a3e7db798d9356df982acd7137051bc2f75d",
+    "MPSoC-Digital/scripts/run_frame_gate.py": "76f841897db03afd82561fe9e0fff1923fbc3f00b0bf66579a33b2dc4179d4f1",
+    "MPSoC-Digital/scripts/run_frame_npu.py": "585303b104d77a9266256198b89ad43f5b76736aec5065c35879a797b38c1555",
+    "MPSoC-Digital/scripts/run_frontend.py": "9a37c67b1cdc7aa1b2c98255fbd990ac109a495ce2469a59dfe032f02580835b",
+    "MPSoC-Digital/scripts/run_iverilog.py": "76c0ee548e74591452967f9321748f5c5981a0f6e37bc2168917430383cdac90",
+    "MPSoC-Digital/scripts/run_pdk.py": "255ede0b39d45143b8c5d65ed9a3dc7c92cbcbdf0e087e525ab1d6357e950054",
+    "MPSoC-Digital/scripts/run_pdk_dft.py": "16db794144283dc809d35a58f05980e8dcead5480601d6f39fd9b5c0608251ef",
+    "MPSoC-Digital/scripts/run_pdk_gate.py": "04886d9c8a4565b7faf636a28d381c44b99763382df040ab466327812fc3d3f3",
+    "MPSoC-Digital/scripts/run_pdk_sta.py": "fc4d403d6e58c49c6bc2d46d82e326fbc47cf2804cb901d291cf75f4a0e58120",
+    "MPSoC-Digital/scripts/run_scan_trial.py": "f5505814d110288d7e7438af0aa90b9d39aec3ed30cdf9c66887fc00d937edb2",
+    "MPSoC-Digital/scripts/summarize_coverage.py": "3f75c6a01b5a57a40c3118ad19ac29bb45f3141a46951b0df78778947e3634fa",
+    "MPSoC-Digital/scripts/test_uart_load.py": "922e5f708b3eecb48dfbeee6eb7f9a42a1dc392ed0a728f23fbff0c5baa0a65a",
+    "MPSoC-Digital/scripts/uart_load.py": "59a667fc88bad58c0edba73e04f1c3ffa0888429597d1764a3207d0d85633a2c",
+    "MPSoC-Digital/tb/eeprom_24c02.sv": "8e612aef272cd92cf05a1cf74bd881f4c81b7667e78ff6b62138c4b173d20355",
+    "MPSoC-Digital/tb/formal_ctrl.sv": "11fb774db5b10436389e8aa401f05a7187ba611e07e1d724578f5cce970b17d7",
+    "MPSoC-Digital/tb/formal_dft.sv": "3a59e6a988c3f38c1457716027e32632ca8dd042784a61a78fe4f0a96b161d77",
+    "MPSoC-Digital/tb/gate_physical_stubs.sv": "d36e89bb1ca8e7232f12e581d515cc75160357c0ecb50ca49fbaf798019244fa",
+    "MPSoC-Digital/tb/gate_soc_wrap.sv": "8e569dfa3926a835cc09a09a40cf4f7f71bdb344979e171b9175057e102cbdea",
+    "MPSoC-Digital/tb/tb_asic_top_uart.sv": "82f77c7f7a863f969b83b25af119a798658edb75734ae1db699bddbe798c7725",
+    "MPSoC-Digital/tb/tb_dft_access.sv": "17177c1164caabc39b4ed863fadb78b5b7f2f52065e8a662d1137fc47ad67af9",
+    "MPSoC-Digital/tb/tb_dft_scan.sv": "5cdf6d6d32abf4651cf091e4a1f03757e0d6288517dc9b97c07059a1241da3bd",
+    "MPSoC-Digital/tb/tb_frame_npu_golden.sv": "166df37c12807ccbb20d9e0551038e783100dd83d130bb376714ed25fb5f2fee",
+    "MPSoC-Digital/tb/tb_i2c_requests.sv": "5c9e904161c5ff0dd5c94e226fc57b6ac52c3d800cf0b227e864056f28ddc277",
+    "MPSoC-Digital/tb/tb_isa_cores.sv": "df9cfcb45753f02d6c6994d518c9106c7f42bf3016048e0f758b21dc82f14919",
+    "MPSoC-Digital/tb/tb_isa_model.sv": "78f35ddfd73457ce46d0168aa264df6fb5f562ac0b2fb20c70bf3fc8c77372a0",
+    "MPSoC-Digital/tb/tb_npu_control_coverage.sv": "81ab49692375f380ca216a0a81e17bbe643ee6b69fcdd1ecd35d499b7ec2363f",
+    "MPSoC-Digital/tb/tb_soc_ctrl.sv": "69ba03d5471cb39004f9f1b48014e476b0ed1fe995ad2c41df9b697f730e697b",
+    "MPSoC-Digital/tb/tb_soc_npu.sv": "82d8c1292591a5e2b16acd27d078b43b5c1ff151f25b142bd96bbe7a8bd4982b",
+    "MPSoC-Digital/tb/tb_soc_system.sv": "c4f43937ad3e7048a69a5c573e16f9757e864aed92377a0c7c0671fad7e8f07a",
+    "MPSoC-Digital/tb/tb_soc_system_gate.sv": "59106da4a8bccd34817a057ebe5e4799b767d1eff07dada098c360293db316c6",
+    "MPSoC-Digital/tb/tc_io_pad_models.sv": "e294e919699619eb9e56cc412b8b990ee843314d5ee6aef01b3d728ccc23685f",
+    "mpc-frame/FrameTop.sv": "d02a62cb72caaa999b092fec4d33e9dc22ffbaf90f5de769e19b8ad991979c5d",
+    "mpc-frame/Makefile": "a03fb84bf1c2a4091bb3886d376ee88b25524181b68350cca7ba7e22073ce89a",
+    "mpc-frame/Makefile.dev": "6fc678059ca12a2aedda10cdcddffdcccf3b7ac1bd536f8074cf4bd351b7a2f0",
+    "mpc-frame/constraints/SCPUFrameDesign.sdc": "d7f8e07f32bdaf61e9a492c06b7012cd158cc453267e338dcde843036a68bb0e",
+    "mpc-frame/designs/registry.json": "52c05857477f32d982d25ebe185002af6e13d3c673751d9f3aaebeaa039c5c6d",
+    "mpc-frame/designs/scpu/README.md": "7a8209aeb0ea8b86a7d940c10cedc72ec8ce707849d499726a8c538e5bba78b7",
+    "mpc-frame/designs/scpu/design.json": "7fca2bc2a6dbb410366e803afe79a414be5ca81adf6867dd5fa9645a24282837",
+    "mpc-frame/designs/scpu/rtl/Bias.v": "fda68e445ef28311d0f4fa1fecc38775df31abfd7f5d7b552fb1da6b2f50c0e3",
+    "mpc-frame/designs/scpu/rtl/ButtonConditioner.sv": "cb7efbeac270f404b28599120e2514846d1121887f026816cae28de76851fc71",
+    "mpc-frame/designs/scpu/rtl/ComputeSequencer.v": "b48345e7e820f135d8d2b90b1c23ecb59776119302b4963962270018ac36e8ce",
+    "mpc-frame/designs/scpu/rtl/CoreController.v": "3ff3e1e5377d564e65bd62a9ae991620c4739bdb6af7e18bf7e7c6ed7399f731",
+    "mpc-frame/designs/scpu/rtl/DisplayController.sv": "aaf952a64b91ece1674dd991a29b58b312c8969bb60d3784e069ff414e0f6c87",
+    "mpc-frame/designs/scpu/rtl/ExternalHostInterface.sv": "b3729f035cdf1d05025ec14ee74f522704099ce400881be0562510d567a9b91d",
+    "mpc-frame/designs/scpu/rtl/MPSoCDigital.v": "13c3285e91e04b433c3b20053324382fc5c103bf8b39f9a6c19e72853b50810f",
+    "mpc-frame/designs/scpu/rtl/MacPE.v": "dd60c1f9f10ec7735e16aa9a143b547edbf60ade70042708158add1dfaa8ae49",
+    "mpc-frame/designs/scpu/rtl/ManualInputController.sv": "9d423a5a2a1199a2dcaac9f6833d74d4ac9d31e28b81012dc646bf07644631c1",
+    "mpc-frame/designs/scpu/rtl/MatrixFeeder.v": "4269a6ee08618b30acea5959fd1bef0985b81536e837395fd2e5ec739b431e3c",
+    "mpc-frame/designs/scpu/rtl/ReLU.v": "e3b2ee338b51e09bd507b23526f9be8650b0c1c89715f9e825199dff26db3d04",
+    "mpc-frame/designs/scpu/rtl/Requantize.v": "5de122f0205e865c0458a60313080b0437f6ab8b2d9a13a3a30420d722d45650",
+    "mpc-frame/designs/scpu/rtl/ResultCollector.v": "eae6a2880bde2df3104e97bb505be462aff9a5ea7e73945fe0e9ea345d8b308c",
+    "mpc-frame/designs/scpu/rtl/SCPUFrameDesign.sv": "9efc631b0036f7e17f4bc2f9611fcca8ef6387436ccfe2aad97137b943d3515a",
+    "mpc-frame/designs/scpu/rtl/SystolicArray.v": "3dd7b866a81adf9013ffcc429871d5c9374d1396e0cfdc2582c41c0198ea1a52",
+    "mpc-frame/designs/scpu/rtl/TileCommandMux.sv": "64fd625a797f611fb66918bdb0c79dfdf7e2096687887ae0d1b2ee7a92aa7c51",
+    "mpc-frame/designs/scpu/rtl/TileInputSynchronizer.sv": "87e298c92ed8f50fbc6a1fb000b549cd71e84b86e722fcf7e4ec2850e61306d8",
+    "mpc-frame/designs/scpu/rtl/TileModeController.sv": "dd9660e6c153c18ad7da499b5793a24f4aa3595be5b9e9e16eb35c0dd0c90e5d",
+    "mpc-frame/designs/scpu/rtl/TileOutputAdapter.sv": "2ebc0c98ff7e561a225e9bb066b485bd8b541f0a2657e0d841269b32763eda35",
+    "mpc-frame/designs/scpu/rtl/TileRamArbiter.sv": "aae6edc155f41e1af94e6f7f147ae3042cda637e8c7f48b0e1a0a5a88c0ad5be",
+    "mpc-frame/designs/scpu/rtl/TileTypesPkg.sv": "5c1f5f1dd31d3d6f457d0bfac76453a71469637c558623713b6ddf40408fe000",
+    "mpc-frame/designs/scpu/rtl/VPU.v": "359af909738c2323885a523d10a0f67c23025249abd9d0099e3c8b84580bfb93",
+    "mpc-frame/designs/scpu/rtl/XingHuoNpuTile.sv": "9a936933a839293ea8b2fc0f66fe54f71c7e3a24bb524154db414ecafeeac1f3",
+    "mpc-frame/designs/scpu/rtl/XingHuo_NPU.v": "bdeef64870e259b2828643f056fc12c130fd2c78ecb81ac5b4ceca5496d0af9b",
+    "mpc-frame/designs/scpu/rtl/XorNetworkController.sv": "f82a9fbe5d0b8cdb15447d090e8ddfe88ec7595f95be5073baadcc15dca2095b",
+    "mpc-frame/designs/scpu/rtl/core_wrappers.sv": "2dc3e1f98bf14f2600204addafbfb6a0f7d86cd022320ae8eb13572ba44aad55",
+    "mpc-frame/designs/scpu/rtl/i2c_eeprom.sv": "bc37b1af0964967b1a1534769bac86fe7816cea88fd751bc15416c41f883e811",
+    "mpc-frame/designs/scpu/rtl/soc_ctrl.sv": "d879c1d9ed5bddd68c2cae57da24c641cd7c67893f008918908ca15a6c924179",
+    "mpc-frame/designs/scpu/rtl/swx.v": "75529b3f5391dda5bfea82b8bb477c3c5f91b1281d713b3bc1426829b18624d1",
+    "mpc-frame/designs/scpu/rtl/tile.sv": "450139d6ea170af2c5848d512599d5c4f4b2ed27151267c4decd932ea54f48cb",
+    "mpc-frame/designs/scpu/rtl/timmo.sv": "1fde377f8f3289e5c6d185c0ae3253267fd252f33adf92346341cd8e130b4935",
+    "mpc-frame/designs/scpu/rtl/uart_rx.sv": "05a734994e0b8ec639793ec4b95233c09ea36c2f70d83c929c6b8b80669aefae",
+    "mpc-frame/designs/scpu/rtl/uart_tx.sv": "3a8cebaba5814583b5cab89cffc99e825e4259461ea3c56fb33b4cb2a2a7113a",
+    "mpc-frame/designs/scpu/tests/FrameSCPUFrameDesignTb.sv": "cae29dd1780c93d9d53f2d4c123c5be914003299f12d71969068bc36acc05b5f",
+    "mpc-frame/designs/scpu/tests/SCPUFrameDesignTb.sv": "14be05a03f034564a87927c2987b55c3cdbdd91a071d442125c5012e3b425d93",
+    "mpc-frame/designs/scpu/tests/eeprom_24c02.sv": "8e612aef272cd92cf05a1cf74bd881f4c81b7667e78ff6b62138c4b173d20355",
+    "mpc-frame/dev/tests/control/FrameControlTb.sv": "d345f9c675d2249f5b8821fe6a731e7dbe8763e6bde86796bd4607cca826a730",
+    "mpc-frame/dev/tests/frame/FrameIoContentionRegistry.sv": "5b363961849b3675130889b6221eb22196f7faa069991a588c9838772273d4f2",
+    "mpc-frame/dev/tests/frame/FrameIoContentionTb.sv": "15aa3b3da7a6daf9ff2c55de6fb3fc7acc573ed581db8676bd137b804d38a5bf",
+    "mpc-frame/ecos/Makefile": "af3dd642f6672040a7d21c19e4f28d4606a7af53b05fd29e60e0befa81fe963e",
+    "mpc-frame/ecos/signoff/README.md": "b312249575092b59d97ac4fea0a584354122886f01b6f861b140be54ce92c3a7",
+    "mpc-frame/ecos/signoff/interface.json": "3f028f5676fba5fea2417aa4ad566107648c0916988fdbbb6cd10169341ffffa",
+    "mpc-frame/mk/common.mk": "29e69b74a2f05f4151b608268053c1d4aa3fb762d36c0a7d0ffbca43c6f8795b",
+    "mpc-frame/mk/dev.mk": "e4a395594add3556473b32c24a60e0d404640bb97d646089b67ef2b7ea6d1ff0",
+    "mpc-frame/mk/user.mk": "3d90f25a2aa9ef2f04233e6322fd3c4d093c7dc645ff4c7f81af382b6468ef77",
+    "mpc-frame/rtl/DesignIoMux.sv": "6a7644e401b7cd25ba56e3f5b3d665dfaf7b2deacaa35c61272c1ad2b6849ab7",
+    "mpc-frame/rtl/FrameClockGate.sv": "aecaff1d04bf2590eed73828dcc39c9e7ed72146f93541b7e01285ef878fcda2",
+    "mpc-frame/rtl/FrameDesignControl.sv": "d87ff7279db28ee93c89143523a902b0b38bc0c4484c35ac75e11187719884ec",
+    "mpc-frame/rtl/ReferenceDesign0.sv": "26c9e3d7564162aa49a6dd7267871b7331c68959b230dfbe2cb5c325790fdc77",
+    "mpc-frame/rtl/filelist.f": "72e1904be49d711d077f193be3516094cbcf298a6d6ad64f326c8f61b631ff62",
+    "mpc-frame/rtl/generated/FrameDesignRegistry.sv": "12c7cd82ea59a7996599ce2c11116c92496b06cb7b4355687ac2afbf7a07e834",
+    "mpc-frame/rtl/generated/user-designs.f": "da015c89f1899e562e38a00ceab6e26e672a753df3a5d890f608142fdd5e6831",
+    "mpc-frame/scripts/check_scpu_interface.py": "4ef24ecc848d10f7232340d11ca88d960fe445c4257ee38fc8e2be5140d819cd",
+    "mpc-frame/scripts/design_registry.py": "0f738b1c4fbd3ca60ebe7a7ea7c76dfc1c841816dfa110915c85f0463791324b",
+    "mpc-frame/scripts/run_scpu_frontend_signoff.py": "47ba54f2957aa0410307ef110fa6f5a2e910521c8fe285b78b276108c14a42cd"
+  },
+  "tools": {
+    "verilator": {
+      "command": [
+        "/home/timmo/.local/bin/verilator",
+        "--version"
+      ],
+      "output": "Verilator 5.050 2026-07-01 rev v5.050"
+    },
+    "yosys": {
+      "command": [
+        "/home/timmo/ecc/tools/yosys-0.62/bin/yosys",
+        "-V"
+      ],
+      "output": "Yosys 0.62 (git sha1 7326bb7d6641500ecb285c291a54a662cb1e76cf, g++ 15.2.0-16ubuntu1 -fPIC -O3)"
+    },
+    "iverilog": {
+      "command": [
+        "/home/timmo/scpu/tapeout/.tools/iverilog/usr/bin/iverilog",
+        "-B",
+        "/home/timmo/scpu/tapeout/.tools/iverilog/usr/lib/x86_64-linux-gnu/ivl",
+        "-V"
+      ],
+      "output": "Icarus Verilog version 12.0 (stable) ()\n\nCopyright (c) 2000-2021 Stephen Williams (steve@icarus.com)\n\n  This program is free software; you can redistribute it and/or modify\n  it under the terms of the GNU General Public License as published by\n  the Free Software Foundation; either version 2 of the License, or\n  (at your option) any later version.\n\n  This program is distributed in the hope that it will be useful,\n  but WITHOUT ANY WARRANTY; without even the implied warranty of\n  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the\n  GNU General Public License for more details.\n\n  You should have received a copy of the GNU General Public License along\n  with this program; if not, write to the Free Software Foundation, Inc.,\n  51 Franklin Street, Fifth Floor, Boston, MA 02110-1301, USA.\n\nIcarus Verilog Preprocessor version 12.0 (stable) ()\n\nCopyright (c) 1999-2021 Stephen Williams (steve@icarus.com)\n\n  This program is free software; you can redistribute it and/or modify\n  it under the terms of the GNU General Public License as published by\n  the Free Software Foundation; either version 2 of the License, or\n  (at your option) any later version.\n\n  This program is distributed in the hope that it will be useful,\n  but WITHOUT ANY WARRANTY; without even the implied warranty of\n  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the\n  GNU General Public License for more details.\n\n  You should have received a copy of the GNU General Public License along\n  with this program; if not, write to the Free Software Foundation, Inc.,\n  51 Franklin Street, Fifth Floor, Boston, MA 02110-1301, USA.\n\nIcarus Verilog Parser/Elaborator version 12.0 (stable) ()\n\nCopyright (c) 1998-2021 Stephen Williams (steve@icarus.com)\n\n  This program is free software; you can redistribute it and/or modify\n  it under the terms of the GNU General Public License as published by\n  the Free Software Foundation; either version 2 of the License, or\n  (at your option) any later version.\n\n  This program is distributed in the hope that it will be useful,\n  but WITHOUT ANY WARRANTY; without even the implied warranty of\n  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the\n  GNU General Public License for more details.\n\n  You should have received a copy of the GNU General Public License along\n  with this program; if not, write to the Free Software Foundation, Inc.,\n  51 Franklin Street, Fifth Floor, Boston, MA 02110-1301, USA.\n\n FLAGS DLL vvp.tgt\nvvp.tgt: Icarus Verilog VVP Code Generator 12.0 (stable) ()\n\nCopyright (c) 2001-2021 Stephen Williams (steve@icarus.com)\n\n  This program is free software; you can redistribute it and/or modify\n  it under the terms of the GNU General Public License as published by\n  the Free Software Foundation; either version 2 of the License, or\n  (at your option) any later version.\n\n  This program is distributed in the hope that it will be useful,\n  but WITHOUT ANY WARRANTY; without even the implied warranty of\n  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the\n  GNU General Public License for more details.\n\n  You should have received a copy of the GNU General Public License along\n  with this program; if not, write to the Free Software Foundation, Inc.,\n  51 Franklin Street, Fifth Floor, Boston, MA 02110-1301, USA."
+    },
+    "vvp": {
+      "command": [
+        "/home/timmo/scpu/tapeout/.tools/iverilog/usr/bin/vvp",
+        "-M",
+        "/home/timmo/scpu/tapeout/.tools/iverilog/usr/lib/x86_64-linux-gnu/ivl",
+        "-V"
+      ],
+      "output": "Icarus Verilog runtime version 12.0 (stable) ()\n\nCopyright (c) 2001-2021 Stephen Williams (steve@icarus.com)\n\n  This program is free software; you can redistribute it and/or modify\n  it under the terms of the GNU General Public License as published by\n  the Free Software Foundation; either version 2 of the License, or\n  (at your option) any later version.\n\n  This program is distributed in the hope that it will be useful,\n  but WITHOUT ANY WARRANTY; without even the implied warranty of\n  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the\n  GNU General Public License for more details.\n\n  You should have received a copy of the GNU General Public License along\n  with this program; if not, write to the Free Software Foundation, Inc.,\n  51 Franklin Street, Fifth Floor, Boston, MA 02110-1301, USA."
+    },
+    "python": {
+      "command": [
+        "/usr/bin/python3",
+        "--version"
+      ],
+      "output": "Python 3.14.4"
+    },
+    "c++": {
+      "command": [
+        "c++",
+        "--version"
+      ],
+      "output": "c++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0\nCopyright (C) 2025 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE."
+    }
+  },
+  "evidence_sha256": {
+    "evidence/clockgate-probe/baseline-simulation.log": "fdf75909863738764ec46bbc4df52ecf425095beed006a07e0962dfa6928115b",
+    "evidence/clockgate-probe/baseline-synthesis.log": "04b88d1e69b2fdf11403597f689010031403a64efab379bf998042625fc2b665",
+    "evidence/clockgate-probe/baseline.v": "d9211bc73bee7a072e0d29c0f6fec39df1ece3babf2f8a2311b850eeed51bf98",
+    "evidence/clockgate-probe/baseline.vvp": "0131585d858755e9a550a48dd9eb90a1de09df6ed09b09625bb86775b5857ff6",
+    "evidence/clockgate-probe/baseline.ys": "b96ef0b93d43cea60f737305508edef786e52ce0f41bdf2bba0e68436efcee12",
+    "evidence/clockgate-probe/fixed-simulation.log": "2a334782ba3663443685535079c4ffd00cad92466582f47345ed35f0db70870b",
+    "evidence/clockgate-probe/fixed-synthesis.log": "84bd3f64ad67f0965a9e021cf4f315c7ee2dc4548b26b5de276b48bca10e66b8",
+    "evidence/clockgate-probe/fixed.v": "82f312b7d43696adfba052de78025f6b0b5c6c43ee19cd2cb484f1752c059808",
+    "evidence/clockgate-probe/fixed.vvp": "570b839cdd11bd086a251361f558a383ce3f56298d491781acadc22bf1d51027",
+    "evidence/clockgate-probe/fixed.ys": "ea49c596c00eb1e9d01bc835ccab6b3635d5f43dcbc573ae7c66aec438d7a997",
+    "evidence/clockgate-probe/probe.v": "363f05111c6aa22af5502836c137ada2bbc626e0103fa2dbd3642e0b49068e44",
+    "evidence/clockgate-probe/probe_tb.v": "adedb36042de708f622b15fe161adad094b453efcceca2e5394c0b7ff6c4c622",
+    "evidence/clockgate-probe/report.json": "62c9acd47ac260232622ae943e98bd98cdfbba89b4e17e4dd4218bf158419d12",
+    "evidence/coverage/aggregate-summary.txt": "d8a7ef561fd43cd20ad4ae2702ed1693064de2d295bf87a2332e2e9f1cdd1eec",
+    "evidence/coverage/annotated/Bias.v": "8c07c35d585ce634783cb148b12e01e01f692f3a94aea3fca8f05448116c468c",
+    "evidence/coverage/annotated/ButtonConditioner.sv": "0978a1aec3fff4de45926548a80aec5a3fa7c14e777cdd445a21bd382d732a51",
+    "evidence/coverage/annotated/ComputeSequencer.v": "ddbbb3b09801d4a43965c7b32cf4e1816e98ac59417b6091a603e835be18fd71",
+    "evidence/coverage/annotated/CoreController.v": "e1d6eb13ccd264752a667952b41fca81f21f5501fcfc48d6c83b776edb70b746",
+    "evidence/coverage/annotated/DesignIoMux.sv": "0fedaaf533324bb52483c0a71ce2d24e37fa2c587e571ffddbea05eac7d9e148",
+    "evidence/coverage/annotated/DisplayController.sv": "8e86ae2af0f934a8a711e7aa63e864d6c8c5716e297c008fe21faab6e52e773c",
+    "evidence/coverage/annotated/ExternalHostInterface.sv": "6b6938d3e23d8e590ce86e207ab0fc3c55a20102b244cb44271eee9a8747d2e9",
+    "evidence/coverage/annotated/FrameDesignControl.sv": "a26672d6d2f210f9436dab2a9fbb35d4b1035d240d0fd0d1e31410a01f1054b2",
+    "evidence/coverage/annotated/FrameDesignRegistry.sv": "bd491cfae9854c97a06d41c58f12bc047f9275a9c748627b36a59fa6c2c9532e",
+    "evidence/coverage/annotated/FrameIoContentionHook.sv": "2fd05d4f2cbe614c8a495fdaba7c365620d54d2a5be04053765307d586234f87",
+    "evidence/coverage/annotated/FrameSCPUFrameDesignTb.sv": "35fb493b8cb35bfebf6ff8efd30c01887ed6ebcd69c03702d3fdc4ff4d8bc894",
+    "evidence/coverage/annotated/FrameTop.sv": "9174861546100d98201547fe88b4ac60784415cf6d97015cdf52cb06bfb3225c",
+    "evidence/coverage/annotated/MPSoCDigital.v": "c4563cac3b47d33968c6698964fe43ec4fc61d750c777150e9ea5762394ebcd0",
+    "evidence/coverage/annotated/MacPE.v": "75d8a79e477ae0d9602e33198733dce44d7839134dbeddb737ac90c02ddda22f",
+    "evidence/coverage/annotated/ManualInputController.sv": "f9db5ba7acaa73bef29050cce02f52c8b836c4dd2e5606296f31c3ee10498537",
+    "evidence/coverage/annotated/MatrixFeeder.v": "52d8acc85d4b14ef9f655cc364a29d414d69207cf7b0d28b8f488f2cf08fb9a9",
+    "evidence/coverage/annotated/ReLU.v": "a95ee56b81ee46fa6dfd1b8d648ebe032764308d6c923cb6348eec426f9dd245",
+    "evidence/coverage/annotated/ReferenceDesign0.sv": "85efb52e2613a26a2104d75e2e3c3fddaf7164906c94e3181b82092cee2562b8",
+    "evidence/coverage/annotated/Requantize.v": "5d490273634d20f10ff0bc7e1014458ccb87fd4cdb33c3596e285754c894b205",
+    "evidence/coverage/annotated/ResultCollector.v": "44f13d51a9baccba5ceb866f766a237c5c27519d81cbc39f303657a1beef43a0",
+    "evidence/coverage/annotated/SCPUFrameDesign.sv": "84228382eef56c73e82a4fac3decb2b2ae71a09d26c0f0b101a7a9279acfe4f7",
+    "evidence/coverage/annotated/SCPUFrameDesignTb.sv": "ef935d4660472261603e1df6282bb187fc9724721416e90c33737b54fb3bd490",
+    "evidence/coverage/annotated/SystolicArray.v": "7e93a2a96a2da91c9078a3abda5ad1a3a0bdde029acfc9b694da767107f9832d",
+    "evidence/coverage/annotated/TileCommandMux.sv": "e9348ca5c05ef9d696388b11d25749cafed4b27127d1cf9f5a3d524e8574da74",
+    "evidence/coverage/annotated/TileInputSynchronizer.sv": "3ad5c008e9e49b5157f96dc66b2ad6086eea5e77781b111d32714b04752d7d58",
+    "evidence/coverage/annotated/TileModeController.sv": "f20ebea42cb1935116fa9c969585697f758103603486a983bc5f85dd2795280c",
+    "evidence/coverage/annotated/TileOutputAdapter.sv": "b31cf85026675c535d8cfd7ff3056f0982a2b703e53ac88aa762193f55e6c638",
+    "evidence/coverage/annotated/TileRamArbiter.sv": "690e7a5ebb2805541f4e7dc7682c8fb3868c214b69163ae26683a6ab5be1c9b7",
+    "evidence/coverage/annotated/UserDesignDut.sv": "ef77e476dd49d68c6fb9f4a53fe0bd0e43ca8d2de974262152f259f19502cb29",
+    "evidence/coverage/annotated/VPU.v": "c933f2059a4fb06578c49f12b94033551448acc13780058f65251c211c45ff0b",
+    "evidence/coverage/annotated/XingHuoNpuTile.sv": "f6cd8bc9c4fd28b07ffe1bd6e6422554e9965debf7ed00c784758e8fda91bc66",
+    "evidence/coverage/annotated/XingHuo_NPU.v": "f42e23e40a680b464777d75fd191103cfad0b62ba41875e983638737d8423c01",
+    "evidence/coverage/annotated/XorNetworkController.sv": "80c2dc666764552e53c03b2d65a67e1db2205f9219134fed93e667b65ceffb53",
+    "evidence/coverage/annotated/core_wrappers.sv": "081b5c950b7675aaa8b427c6ed0696076e3e2e0714cd5dfda25141f90364b0a3",
+    "evidence/coverage/annotated/eeprom_24c02.sv": "17aead0eee2f33f125360790f72a2ee48acef3d78b6a47c6ea7261fda6705682",
+    "evidence/coverage/annotated/i2c_eeprom.sv": "8b3a1364bd79797a0c120e771f74d843f15a0a46c18946c6f684083c09085103",
+    "evidence/coverage/annotated/soc_ctrl.sv": "d9baf08386d70091a36845230d98087897bd47def20277c3f3839dca20000291",
+    "evidence/coverage/annotated/swx.v": "a883d903cd7f3f23b84443b47d7e42a38a9b6748e62a16de24fa57230a09580c",
+    "evidence/coverage/annotated/tile.sv": "790f1ef9e3192c20a5254b7fb681f7b6df68984f2e26c2e1863fc76ad72daba1",
+    "evidence/coverage/annotated/timmo.sv": "f79e045e7b9f2e9c73073768669fd6078991b10ead605feacfb36ed83dbfbde2",
+    "evidence/coverage/annotated/uart_rx.sv": "4e97ae9c7fc6b98ecd3769c8ebf55d55bb08b3ccfb52a55107d6c72517900d32",
+    "evidence/coverage/annotated/uart_tx.sv": "2509a923f9df2754897774994d10b4fb6cfbd9312f9771032e20c6772c04ba78",
+    "evidence/coverage/coverage.info": "1d712409296b9ade23ee7940983ac9e6ae524eaff9d3d6dd580ef90b631ab229",
+    "evidence/coverage/dut-summary.json": "0268d47f3b9455f45cc438bede2059c41d74f1689d382153dfb6214f07850ca9",
+    "evidence/coverage/frame-annotated/Bias.v": "8c07c35d585ce634783cb148b12e01e01f692f3a94aea3fca8f05448116c468c",
+    "evidence/coverage/frame-annotated/ButtonConditioner.sv": "188472f3db3e595d92efe06abbc5fbd4339e5817f0d0729c2228d3286ef76899",
+    "evidence/coverage/frame-annotated/ComputeSequencer.v": "7430f64437671211432f46a732c7c2400cf3901c4e42895f49d41bd09d88f3ff",
+    "evidence/coverage/frame-annotated/CoreController.v": "19e5ec81e2046e1ce2cb7c9964dac30c1ff61f9278c1a1bfd53b0ca88be67a85",
+    "evidence/coverage/frame-annotated/DesignIoMux.sv": "0fedaaf533324bb52483c0a71ce2d24e37fa2c587e571ffddbea05eac7d9e148",
+    "evidence/coverage/frame-annotated/DisplayController.sv": "8e86ae2af0f934a8a711e7aa63e864d6c8c5716e297c008fe21faab6e52e773c",
+    "evidence/coverage/frame-annotated/ExternalHostInterface.sv": "fbdbd87de48d0e0a1befb2570d2717ed135739621f2571ac98cf04ebc97d1f41",
+    "evidence/coverage/frame-annotated/FrameDesignControl.sv": "a26672d6d2f210f9436dab2a9fbb35d4b1035d240d0fd0d1e31410a01f1054b2",
+    "evidence/coverage/frame-annotated/FrameDesignRegistry.sv": "bd491cfae9854c97a06d41c58f12bc047f9275a9c748627b36a59fa6c2c9532e",
+    "evidence/coverage/frame-annotated/FrameIoContentionHook.sv": "2fd05d4f2cbe614c8a495fdaba7c365620d54d2a5be04053765307d586234f87",
+    "evidence/coverage/frame-annotated/FrameSCPUFrameDesignTb.sv": "35fb493b8cb35bfebf6ff8efd30c01887ed6ebcd69c03702d3fdc4ff4d8bc894",
+    "evidence/coverage/frame-annotated/FrameTop.sv": "9174861546100d98201547fe88b4ac60784415cf6d97015cdf52cb06bfb3225c",
+    "evidence/coverage/frame-annotated/MPSoCDigital.v": "d70515cc1dacc4ea69ff8be0ad264130d91ad637b36b856dd1ec4093a0bbfef7",
+    "evidence/coverage/frame-annotated/MacPE.v": "4d6693319b9aecdf97543e895f841ef9f4894b80b62c639aae354f495c1b012f",
+    "evidence/coverage/frame-annotated/ManualInputController.sv": "53b534faa90ad434cd1ec1b6990f6f98d0edac1f201fcd300b5305f246422104",
+    "evidence/coverage/frame-annotated/MatrixFeeder.v": "52d8acc85d4b14ef9f655cc364a29d414d69207cf7b0d28b8f488f2cf08fb9a9",
+    "evidence/coverage/frame-annotated/ReLU.v": "a95ee56b81ee46fa6dfd1b8d648ebe032764308d6c923cb6348eec426f9dd245",
+    "evidence/coverage/frame-annotated/ReferenceDesign0.sv": "85efb52e2613a26a2104d75e2e3c3fddaf7164906c94e3181b82092cee2562b8",
+    "evidence/coverage/frame-annotated/Requantize.v": "5d490273634d20f10ff0bc7e1014458ccb87fd4cdb33c3596e285754c894b205",
+    "evidence/coverage/frame-annotated/ResultCollector.v": "233ae0edb0ca25f78c40276364181e13ee5534a53d03bdcaae25b2bc6405ef07",
+    "evidence/coverage/frame-annotated/SCPUFrameDesign.sv": "9f14054cf9b95f2afa580babaaa4dcf090c422274a0e948dde966756200f90f3",
+    "evidence/coverage/frame-annotated/SystolicArray.v": "93950e5faec679b9b30a4cdea2adf68cda013906da313b4cacb6e7e8124c446e",
+    "evidence/coverage/frame-annotated/TileCommandMux.sv": "e9348ca5c05ef9d696388b11d25749cafed4b27127d1cf9f5a3d524e8574da74",
+    "evidence/coverage/frame-annotated/TileInputSynchronizer.sv": "90aadac52d627911f4c2965b955e5861ee97dcfde3e2ce276e3201d63f4c21c3",
+    "evidence/coverage/frame-annotated/TileModeController.sv": "7e3afea73d83aeff7644647d8f824923149681b62c5ddd8b5adc92d8bf6c1f12",
+    "evidence/coverage/frame-annotated/TileOutputAdapter.sv": "b31cf85026675c535d8cfd7ff3056f0982a2b703e53ac88aa762193f55e6c638",
+    "evidence/coverage/frame-annotated/TileRamArbiter.sv": "85df21fec6efecdeb22be165c7e78dd31ea3b2a510f232f51f90cb3e65f69f63",
+    "evidence/coverage/frame-annotated/VPU.v": "03f0801ca9b5dd4632b7d84ea33af32998c12ac8beb1cf7673ebaf2f877af260",
+    "evidence/coverage/frame-annotated/XingHuoNpuTile.sv": "84214773262266761455834deb42bceb1f7f765214756caeb06e86719eb0a5f9",
+    "evidence/coverage/frame-annotated/XingHuo_NPU.v": "83bfe69e89d25c6b6a7f77f3e9e4811ab6358c3cf0d8a63a7d9dc5b954fa919e",
+    "evidence/coverage/frame-annotated/XorNetworkController.sv": "890fc495027eff39e3172a0fbc7b4b70afa4580614b8b0cac36dd5e81c463567",
+    "evidence/coverage/frame-annotated/core_wrappers.sv": "b54c2b4a9ac7bfe3c6b27dde9d24c3d6419320fa101777554f7119be38b4fc8a",
+    "evidence/coverage/frame-annotated/eeprom_24c02.sv": "441da13e2e02cd510bcc697b9fcae7d973739a66012bce2701f4d0496f12444e",
+    "evidence/coverage/frame-annotated/i2c_eeprom.sv": "341aa2225a6ee51839fc8da7402f39c1b37737e91e40103c6b0f37bc35cbcdad",
+    "evidence/coverage/frame-annotated/soc_ctrl.sv": "21ad4d27102ef814b10873dfcf5f6883ce590fae84ce5f3e500a25be783b4061",
+    "evidence/coverage/frame-annotated/swx.v": "f718e903b24c3493494f7d15b57a9945bba311d4831a4edaa147c720564e2e6f",
+    "evidence/coverage/frame-annotated/tile.sv": "26a43c461353e1afdc67a9056fd2815b0c399ea77d3c6e14cd459fc0efb866f5",
+    "evidence/coverage/frame-annotated/timmo.sv": "2095232b4708790ef293b7f67a6fac9b870ed2c8486ca160b415f32ef6c1dc2a",
+    "evidence/coverage/frame-annotated/uart_rx.sv": "c060b226ba610d1af4eab1fcf09c6fcf677d52849f27b131ae90546b338f5bbe",
+    "evidence/coverage/frame-annotated/uart_tx.sv": "accc9e9548d4c68adf128ed60ff413bf982b932b31693b138919e7c33963939d",
+    "evidence/coverage/frame-hier.txt": "c15417a5a1dbe96cd5dfcecb949d23948da1635b84be012b6b0fd18bde177699",
+    "evidence/coverage/frame-summary.txt": "9a96ffadc743014b4c8915cb14aa41df438e63ef03c7adb14bdfaa1496a53759",
+    "evidence/coverage/frame.dat": "a25931827dc492fc0e591945fda7024cf5537d290f54b58f0bd683adba255add",
+    "evidence/coverage/frame.info": "a4c69002520eacbe2ce80823aa22295a480deb2563391ac84c7d4c53138d3694",
+    "evidence/coverage/merged.dat": "c0ce5763d11be64a8b3f8bacdc8d05acc1e243f68c637865372523f30bfe6a5f",
+    "evidence/coverage/summary.txt": "9a96ffadc743014b4c8915cb14aa41df438e63ef03c7adb14bdfaa1496a53759",
+    "evidence/coverage/unit.dat": "11f8ab7120923f2858df8d4ecdad2da9c4cb1799a86e1bc9511e7d6f254b5289",
+    "evidence/coverage-review/ComputeSequencer.log": "b6f32fcbeeee588249ca2e2a03447879f14fc04b108861b36fe04bf4240529eb",
+    "evidence/coverage-review/ComputeSequencer.ys": "416965093ecdb1a3fc05c2d657d6b2245348d85d79f6b5b6504f7e509725fb3e",
+    "evidence/coverage-review/ComputeSequencer_invariant.v": "d64637a3d7a88cd7e4930e8af21e551bf50f3aa2c25ee6577ca8430f59fab90e",
+    "evidence/coverage-review/XorNetworkController.log": "8562f9599e045e5f1dc53d7f5cfbd52c3aca63533681f90d5db70f6de2cd6223",
+    "evidence/coverage-review/XorNetworkController.ys": "54a056b73aac1d8700fef14ab6882500d2e027a18205ba42ebbc7d1a414de2f0",
+    "evidence/coverage-review/XorNetworkController_invariant.sv": "897c3f4cf111f26abfe3a78e0b8608ca1fdedecb1488c8c01d5335ed59f76974",
+    "evidence/coverage-review/ctrl.dat": "46410aae910307ae9811df981c883b5402bc846477ffbc0b72df97ec12c49614",
+    "evidence/coverage-review/i2c_eeprom.log": "a54d729d9b81c4ac7785bc91ae5a431bc2e5560c3a3ed977b38d0129a958fc37",
+    "evidence/coverage-review/i2c_eeprom.ys": "9aebf64180753af50efdf4170464519aa5d46d0492b474c389598659d11bccba",
+    "evidence/coverage-review/i2c_eeprom_invariant.sv": "b44805ebbc270ef2591d0fdd66cf140b3a885483e8a66db495f21aa47313aac2",
+    "evidence/coverage-review/isa.dat": "3c75e5e28fdd4b0bc0f5e533305fe20631df6357862acd4a1fcf587420145eb0",
+    "evidence/coverage-review/npu-control.dat": "5456ff401be929fe421d75a0b4c9a40e8e69a259d1083e1c79f2fd5ef9bb9912",
+    "evidence/coverage-review/npu-control.log": "587ac39576ef69d632948a8cf0f5bec0dbb1e82e665d1af37384cbbbf2f247d5",
+    "evidence/coverage-review/npu-unit.dat": "e2513a86c681069a2e754e63e05f5b90d56198435cd9ed2a3dee8227b13b8e73",
+    "evidence/coverage-review/npu-unit.log": "87bc4918daa1a895402e63e8c5a252815838a2483581450832b8d009ecfec64c",
+    "evidence/coverage-review/review.json": "f9f4999d42ca81a4405cc079f70d8394d6d3a151e703185d913e577dad427911",
+    "evidence/coverage-review/soc_ctrl.log": "755f55d196a7ca4f68969a530c981e8f0936e4c83a21d904a9d65cc6a0409d00",
+    "evidence/coverage-review/soc_ctrl.ys": "7df63a0d48986c9cfb6c203c318d87c006249ae20d408cd1b05357b4815df5ba",
+    "evidence/coverage-review/soc_ctrl_invariant.sv": "49e61a4c5aa00453e6a1a8b62505395f224bd5c1f114d515a1eb8540110f925a",
+    "evidence/formal/control_safety.json": "5674656b84bff040c016ccfc61e34fab849ca75441fd9b10cf41dc17bf869146",
+    "evidence/formal/control_safety.log": "e814c5c8aeb8add45de6250636a7b8f20e8a6f6dee2ae55138b87d9134f6c1d4",
+    "evidence/formal/control_safety.ys": "b07da1f200ea5f01cdf3f9cb669988b102f5ac98dc0591f5586f11b442d24b62",
+    "evidence/synthesis/MPSoCDigital_synth.v": "c352e3761bf96d404caafbf63d364ae238822503410aeec6fa0b95d228887949",
+    "evidence/synthesis/report.json": "f916131067e3aeac57c0035598a140dca327f802ba44e87a0c1c5c4d0d7fc7b1",
+    "evidence/synthesis/synthesis.log": "23b5418e2ba19885f3379e89f59b4d82c2288da6080c06aa85df4c14b4e144d7",
+    "evidence/synthesis/synthesis.ys": "fa2b5ca81dcd9b636f148f37e854c62099cd6262e81e4e5d091fd99fc03a3ecb"
+  }
+}
