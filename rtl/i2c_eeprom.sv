@@ -1,14 +1,11 @@
-// Minimal I2C master for a 24C02 EEPROM holding the MPW tile selection.
-//   EEPROM addr 0: magic 0xA5, addr 1: tile number (0..127)
-// At power-on the pair is read once; if the magic matches, boot_override
-// pulses with boot_tile. store_req writes the pair back and then ACK-polls
-// until the EEPROM write cycle completes.
+// AT24C04C boot reader and persistent Tile selector (A1/A2 grounded).
+// The byte engine is shared by both EEPROM blocks and selection writes.
 // Open-drain emulation: scl_oe_n/sda_oe_n == 0 drives the line low,
 // 1 releases it (external pull-up).
 module i2c_eeprom #(
   parameter TICK_DIV = 10,   // clk cycles per I2C engine tick (10 @ 12 MHz
                              // -> 400 kHz SCL); one SCL low+high is 3 ticks
-  parameter BOOT_WAIT = 64   // half-bit ticks to wait after reset
+  parameter BOOT_WAIT = 64   // engine ticks to wait after reset
 ) (
   input  wire       clk,
   input  wire       rst_n,
@@ -20,7 +17,11 @@ module i2c_eeprom #(
   input  wire       store_req,
   input  wire [6:0] store_tile,
   output reg        busy,
-  output wire       store_ack
+  output wire       store_ack,
+  output reg        boot_busy,
+  output wire       image_wen,
+  output wire [7:0] image_addr, image_data,
+  output wire       image_failed
 );
   localparam [1:0] OP_START = 2'd0, OP_STOP = 2'd1, OP_TX = 2'd2, OP_RX = 2'd3;
 
@@ -43,12 +44,33 @@ module i2c_eeprom #(
   reg        sq;
   reg        sq_store;
   reg [3:0]  sq_step;
-  reg [15:0] cfg;
+  // Both blocks use a random read from offset zero followed by sequential RX.
+  localparam [3:0] READ_DATA = 5, READ_STOP = 6,
+                   RECOVERY_START = 7, RECOVERY_CLOCKS = 8, RECOVERY_STOP = 9;
+  reg        image_block, read_aborted;
+  reg [7:0]  read_index;
+  reg        tile_magic, auto_enable, header_valid;
+  reg [15:0] expected_crc, crc;
+  function automatic [15:0] crc16_byte(input [15:0] current, input [7:0] data);
+    reg [15:0] value;
+    value = current ^ {data, 8'h00};
+    for (integer bitno = 0; bitno < 8; bitno++)
+      value = (value << 1) ^ (value[15] ? 16'h1021 : 16'h0000);
+    crc16_byte = value;
+  endfunction
   reg [15:0] boot_cnt;
   reg [7:0]  poll_cnt;
   reg [6:0]  stored_tile;
 
   wire tick_now = (tick == 16'd0);
+
+  wire read_complete = tick_now && sq == SQ_RUN && !sq_store && eng_done;
+  wire last_byte = read_index == (image_block ? 8'hff : 8'd7);
+  assign image_wen = read_complete && image_block && sq_step == READ_DATA;
+  assign image_addr = read_index;
+  assign image_data = eng_rx;
+  assign image_failed = read_complete && image_block && sq_step == READ_STOP &&
+                        (read_aborted || crc != expected_crc);
 
   // sda_i is asynchronous to clk; double-flop it before the engine samples it.
   (* ASYNC_REG = "TRUE" *) reg [1:0] sda_sync;
@@ -67,11 +89,11 @@ module i2c_eeprom #(
   // step program: boot read -> then done; store write -> ack poll -> done
   function automatic [1:0] step_op(input sq_store_, input [3:0] step);
     if (!sq_store_) begin
-      // 0 START, 1 TX A0, 2 TX 00, 3 START, 4 TX A1, 5 RX ack, 6 RX nak, 7 STOP
+      // Initial bus recovery also terminates a read interrupted by SoC reset.
       casez (step)
-        4'd0, 4'd3: step_op = OP_START;
+        4'd0, 4'd3, RECOVERY_START: step_op = OP_START;
         4'd1, 4'd2, 4'd4: step_op = OP_TX;
-        4'd5, 4'd6: step_op = OP_RX;
+        READ_DATA, RECOVERY_CLOCKS: step_op = OP_RX;
         default: step_op = OP_STOP;
       endcase
     end else begin
@@ -85,12 +107,12 @@ module i2c_eeprom #(
     end
   endfunction
 
-  function automatic [7:0] step_data(input sq_store_, input [3:0] step, input [6:0] tile);
+  function automatic [7:0] step_data(input sq_store_, input [3:0] step, input [6:0] tile, input upper_block);
     if (!sq_store_) begin
       casez (step)
-        4'd1: step_data = 8'hA0;
+        4'd1: step_data = upper_block ? 8'hA2 : 8'hA0;
         4'd2: step_data = 8'h00;
-        default: step_data = 8'hA1;
+        default: step_data = upper_block ? 8'hA3 : 8'hA1;
       endcase
     end else begin
       casez (step)
@@ -120,7 +142,15 @@ module i2c_eeprom #(
       sq            <= SQ_IDLE;
       sq_store      <= 1'b0;
       sq_step       <= 4'd0;
-      cfg           <= 16'h0000;
+      boot_busy     <= 1'b1;
+      image_block   <= 1'b0;
+      read_aborted  <= 1'b0;
+      read_index    <= 8'd0;
+      tile_magic    <= 1'b0;
+      auto_enable   <= 1'b0;
+      header_valid  <= 1'b0;
+      expected_crc  <= 16'h0000;
+      crc           <= 16'hffff;
       boot_cnt      <= 16'd0;
       poll_cnt      <= 8'd0;
       stored_tile   <= 7'd0;
@@ -130,7 +160,7 @@ module i2c_eeprom #(
     end else if (!tick_now) begin
       tick <= tick - 1'b1;
     end else begin
-      tick          <= TICK_DIV - 1;
+      tick          <= 16'(TICK_DIV - 1);
       eng_done      <= 1'b0;
       boot_override <= 1'b0;
 
@@ -252,7 +282,7 @@ module i2c_eeprom #(
           boot_cnt <= boot_cnt + 1'b1;
           busy     <= 1'b1;
           sq_store <= 1'b0;
-          sq_step  <= 4'd0;
+          sq_step  <= RECOVERY_START;
           sq       <= SQ_RUN;
         end else if (store_req) begin
           stored_tile <= store_tile;
@@ -263,15 +293,55 @@ module i2c_eeprom #(
           sq       <= SQ_RUN;
         end
       end else if (eng_done) begin
-        // capture read bytes
-        if (!sq_store && sq_step == 4'd5) cfg[15:8] <= eng_rx;
-        if (!sq_store && sq_step == 4'd6) cfg[7:0]  <= eng_rx;
-
-        if (step_op(sq_store, sq_step) == OP_TX && !eng_ack) begin
-          // NACK: boot read -> give up silently (no EEPROM / blank bus);
+        if (!sq_store) begin
+          if (sq_step == RECOVERY_STOP) begin
+            sq_step <= 4'd0;
+          end else if (eng_op == OP_TX && !eng_ack) begin
+            read_aborted <= 1'b1;
+            sq_step <= READ_STOP;
+          end else if (sq_step == READ_DATA) begin
+            if (image_block) begin
+              crc <= crc16_byte(crc, eng_rx);
+            end else begin
+              case (read_index)
+                0: tile_magic <= eng_rx == 8'ha5;
+                1: if (tile_magic && !eng_rx[7]) begin
+                  boot_tile <= eng_rx[6:0];
+                  boot_override <= 1'b1;
+                end
+                2: auto_enable <= eng_rx[0];
+                3: header_valid <= eng_rx == "S";
+                4: header_valid <= header_valid && eng_rx == "R";
+                5: header_valid <= header_valid && eng_rx == 1;
+                6: expected_crc[15:8] <= eng_rx;
+                7: expected_crc[7:0] <= eng_rx;
+                default: ;
+              endcase
+            end
+            read_index <= read_index + 1'b1;
+            if (last_byte) sq_step <= READ_STOP;
+          end else if (sq_step == READ_STOP) begin
+            if (!image_block && read_aborted && poll_cnt != 8'hff) begin
+              // An EEPROM finishing a write can temporarily NACK after reset.
+              poll_cnt <= poll_cnt + 1'b1;
+              read_aborted <= 1'b0;
+              sq_step <= 4'd0;
+            end else if (!image_block && !read_aborted && auto_enable && header_valid) begin
+              image_block <= 1'b1;
+              read_index <= 8'd0;
+              sq_step <= 4'd0;
+            end else begin
+              boot_busy <= 1'b0;
+              busy <= 1'b0;
+              sq <= SQ_IDLE;
+            end
+          end else begin
+            sq_step <= sq_step + 1'b1;
+          end
+        end else if (eng_op == OP_TX && !eng_ack) begin
           // store write -> keep polling, but give up after 255 poll cycles
           // (~8 ms at 400 kHz) so a missing EEPROM cannot spin the bus forever.
-          if (sq_store && sq_step == 4'd7) begin
+          if (sq_step == 4'd7) begin
             if (poll_cnt == 8'hff) begin
               sq   <= SQ_IDLE;
               busy <= 1'b0;
@@ -279,20 +349,9 @@ module i2c_eeprom #(
               poll_cnt <= poll_cnt + 8'd1;
               sq_step  <= 4'd6;    // poll again: START + dev addr
             end
-          end else if (sq_store) begin
-            sq_step <= 4'd5;      // write failed: STOP then poll loop
           end else begin
-            sq      <= SQ_IDLE;   // boot read aborted
-            busy    <= 1'b0;
+            sq_step <= 4'd5;      // write failed: STOP then poll loop
           end
-        end else if (sq_step >= 4'd7 && !sq_store) begin
-          // boot read finished at STOP
-          if (cfg[15:8] == 8'hA5 && cfg[15] == 1'b1 && cfg[7] == 1'b0) begin
-            boot_override <= 1'b1;
-            boot_tile     <= cfg[6:0];
-          end
-          sq   <= SQ_IDLE;
-          busy <= 1'b0;
         end else if (sq_store && sq_step >= 4'd8) begin
           sq   <= SQ_IDLE;          // write cycle complete
           busy <= 1'b0;
@@ -301,8 +360,8 @@ module i2c_eeprom #(
         end
       end else if (eng == E_IDLE && !eng_go && !eng_done && sq == SQ_RUN) begin
         eng_op    <= step_op(sq_store, sq_step);
-        eng_tx    <= step_data(sq_store, sq_step, stored_tile);
-        eng_rxnak <= !sq_store && (sq_step == 4'd6);
+        eng_tx    <= step_data(sq_store, sq_step, stored_tile, image_block);
+        eng_rxnak <= !sq_store && (sq_step == RECOVERY_CLOCKS || last_byte);
         eng_go    <= 1'b1;
       end
     end

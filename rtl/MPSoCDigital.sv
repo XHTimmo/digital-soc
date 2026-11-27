@@ -41,8 +41,12 @@ module MPSoCDigital #(
   wire core_en, ctrl_tile_rst, load_active;
   wire func_i2c_scl_oe_n, func_i2c_sda_oe_n;
   wire [6:0] tileSel = ctrl_sel_valid ? ctrl_sel : tileSel_ext;
-  reg init_active;
-  wire tile_rst = reset | reset_tile | ctrl_tile_rst | init_active | load_active;
+  wire boot_busy, image_wen, image_failed;
+  wire [7:0] image_addr, image_data;
+  reg init_active, recovery_hold;
+  wire ram_boot_busy = init_active || boot_busy;
+  wire uart_ram_write = ctrl_ram_wen && load_active;
+  wire tile_rst = reset | reset_tile | ctrl_tile_rst | ram_boot_busy | recovery_hold | load_active;
 
   // Independent asynchronous GPIO levels. These flops run at the control
   // clock rate, not the slow core pace. Multi-bit words need an external
@@ -58,15 +62,14 @@ module MPSoCDigital #(
     end
   end
 
-  // Power-on RAM clear: sweep all 256 addresses with zero writes right after
-  // reset so the cores never fetch random memory contents on silicon. Tiles
-  // stay in reset during the sweep (~21 us at 12 MHz) and the sweep wins the
-  // RAM write port over the UART control path; UART reads via a separate read port and the rest
-  // of the control plane are unaffected.
+  // Clear all locations at system reset and after an unsuccessful image read.
   reg [7:0] init_addr;
   always @(posedge clock or posedge reset) begin
     if (reset) begin
       init_addr   <= 8'h00;
+      init_active <= 1'b1;
+    end else if (image_failed) begin
+      init_addr <= 8'h00;
       init_active <= 1'b1;
     end else if (init_active) begin
       init_active <= (init_addr != 8'hff);
@@ -74,11 +77,20 @@ module MPSoCDigital #(
     end
   end
 
-  wire uart_ram_write = ctrl_ram_wen & load_active;
+  // A failed boot stays stopped through the scrub and until a UART W actually
+  // writes a byte. The parser then keeps load_active asserted until T.
+  always @(posedge clock or posedge reset) begin
+    if (reset) recovery_hold <= 1'b0;
+    else if (image_failed) recovery_hold <= 1'b1;
+    else if (uart_ram_write) recovery_hold <= 1'b0;
+  end
+
   wire [7:0] ram_addr_mux  = init_active ? init_addr
+                             : image_wen ? image_addr
                              : uart_ram_write ? ctrl_ram_waddr : ram_addr;
-  wire       ram_wen_mux   = init_active | uart_ram_write | ram_wen;
+  wire       ram_wen_mux   = init_active | image_wen | uart_ram_write | ram_wen;
   wire [7:0] ram_wdata_mux = init_active ? 8'h00
+                             : image_wen ? image_data
                              : uart_ram_write ? ctrl_ram_wdata : ram_wdata;
   reg [7:0] led_reg;
   reg [3:0] hex_reg0, hex_reg1;
@@ -135,7 +147,7 @@ module MPSoCDigital #(
   );
   soc_ctrl #(.DEFAULT_SEL(DEFAULT_SEL), .CMD_TIMEOUT_CYCLES(CMD_TIMEOUT_CYCLES)) soc_ctrl_i (
     .clk(clock), .rst_n(~reset), .rx_data(rx_data), .rx_valid(rx_valid),
-    .ram_rdata(ctrl_ram_rdata), .tx_busy(tx_busy), .boot_tile(boot_tile),
+    .ram_boot_busy(ram_boot_busy), .ram_rdata(ctrl_ram_rdata), .tx_busy(tx_busy), .boot_tile(boot_tile),
     .boot_override(boot_override), .store_ack(store_ack),
     .store_req(store_req), .ctrl_sel(ctrl_sel), .ctrl_sel_valid(ctrl_sel_valid),
     .ram_wen(ctrl_ram_wen), .ram_waddr(ctrl_ram_waddr), .ram_wdata(ctrl_ram_wdata),
@@ -146,6 +158,8 @@ module MPSoCDigital #(
     .clk(clock), .rst_n(~reset), .scl_oe_n(func_i2c_scl_oe_n),
     .sda_oe_n(func_i2c_sda_oe_n), .sda_i(i2c_sda_in),
     .boot_override(boot_override), .boot_tile(boot_tile),
+    .boot_busy(boot_busy), .image_wen(image_wen), .image_addr(image_addr),
+    .image_data(image_data), .image_failed(image_failed),
     .store_req(store_req), .store_tile(ctrl_sel), .busy(eeprom_busy), .store_ack(store_ack)
   );
 

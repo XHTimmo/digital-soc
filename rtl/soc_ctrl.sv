@@ -6,7 +6,7 @@
 //   'T'(0x54)               -> pulse tile reset (both tiles, 8 clocks);
 //                              selection, pace and RAM are preserved
 //                              and load mode ends (explicit program start)
-// Receiving W immediately holds both cores in reset, including gaps between
+// After boot, receiving W holds all tiles in reset, including gaps between
 // commands. Only T or system reset leaves load mode. S/D/boot override and a
 // command timeout never start a partially loaded program.
 // Incomplete S/W/R/D arguments expire after CMD_TIMEOUT_CYCLES without a
@@ -37,6 +37,7 @@ module soc_ctrl #(
   input  wire       rst_n,
   input  wire [7:0] rx_data,
   input  wire       rx_valid,
+  input  wire       ram_boot_busy,
   input  wire [7:0] ram_rdata,
   input  wire       tx_busy,
   input  wire [6:0] boot_tile,
@@ -139,7 +140,8 @@ module soc_ctrl #(
               8'h53:   state <= S_SEL;
               8'h57: begin
                 state <= S_WADDR;
-                load_active <= 1'b1;
+                // Consume both operands even if boot owns RAM at the opcode.
+                load_active <= !ram_boot_busy;
               end
               8'h52:   state <= S_RADDR;
               8'h44:   state <= S_PACE;
@@ -170,7 +172,7 @@ module soc_ctrl #(
         S_WDATA: begin
           if (rx_valid) begin
             ram_wdata <= rx_data;
-            ram_wen   <= 1'b1;
+            ram_wen   <= load_active;
             state     <= S_CMD;
           end
         end
